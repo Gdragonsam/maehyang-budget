@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매향교회 예산</title>
+<meta name="theme-color" content="#2f5d8a">
+<meta name="description" content="매향교회 예산 관리 · 전자 결재">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="매향교회 예산">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<style>
+  :root { --navy: #2f5d8a; --ink: #1f2933; --muted: #5f6b78; --line: #e2e6ea; --gold: #d99a1e; --bg: #f5f7f9; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; color: var(--ink); }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; padding-top: env(safe-area-inset-top); background: var(--bg); }
+  .splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); z-index: 1; transition: opacity .3s; }
+  .splash img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 8px 24px rgba(31,41,51,.15); }
+  .splash p { margin: 0; color: var(--muted); font-size: 15px; }
+  .splash.gone { opacity: 0; pointer-events: none; }
+  .sheet { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; background: #fff; border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(31,41,51,.25); padding: 16px 16px 14px; max-width: 520px; margin: 0 auto; }
+  .sheet.hidden, .hidden { display: none !important; }
+  .sheet-top { display: flex; gap: 12px; align-items: center; }
+  .sheet-top img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+  .sheet h2 { margin: 0; font-size: 17px; }
+  .sheet .sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .steps { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; }
+  .steps li { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px dashed var(--line); }
+  .steps .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+  .steps svg { width: 20px; height: 20px; vertical-align: -4px; }
+  .btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { flex: 1; min-height: 46px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; }
+  .btn.pri { background: var(--navy); color: #fff; }
+  .btn.kakao { background: #fee500; color: #191919; }
+  .btn.ghost { background: #eef1f4; color: var(--ink); flex: 0 1 auto; font-weight: 500; }
+  .arrow { position: fixed; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; color: var(--gold);
+    font-size: 30px; line-height: 1; animation: bob 1.2s ease-in-out infinite; pointer-events: none; }
+  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+  @media (prefers-reduced-motion: reduce) { .arrow { animation: none; } .splash { transition: none; } }
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><img src="icons/icon-192.png" alt=""><p>매향교회 예산을 여는 중…</p></div>
+<iframe id="app" title="매향교회 예산" allow="clipboard-write"></iframe>
+
+<div class="sheet hidden" id="sheet" role="dialog" aria-labelledby="sheetTitle">
+  <div class="sheet-top">
+    <img src="icons/icon-192.png" alt="">
+    <div><h2 id="sheetTitle">홈 화면에 앱 설치</h2><p class="sub" id="sheetSub">아이콘을 눌러 바로 열 수 있어요</p></div>
+  </div>
+  <div id="sheetBody"></div>
+  <div class="btns" id="sheetBtns"></div>
+</div>
+<div class="arrow hidden" id="arrow" aria-hidden="true">▼</div>
+
+<script>
+(function () {
+  /* 구글 앱스 스크립트 웹앱 주소: 배포 주소가 바뀌면 이 한 줄만 고치세요 */
+  var EXEC_URL = 'https://script.google.com/macros/s/AKfycbzka-OES41T1goD8H6dYFPvWmad3RDqybptGQwcoqfuTYCeiGmXL6ImS7PA66KwS3Eu/exec';
+  var KEY_INSTALLED = 'mhb.installed', KEY_LATER = 'mhb.later';
+
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isInApp = isKakao || /(NAVER|Instagram|FBAN|FBAV|Line\/|Band\/|DaumApps)/i.test(ua);
+  var isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|Whale|NAVER|KAKAOTALK/i.test(ua);
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+  /* 앱 불러오기: 설치 페이지 안에서는 앱의 자체 설치 안내를 숨기도록 mode=app 전달 */
+  var frame = document.getElementById('app');
+  frame.src = EXEC_URL + '?mode=app' + (standalone ? '&installed=1' : '');
+  frame.addEventListener('load', function () { document.getElementById('splash').classList.add('gone'); });
+  setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 6000);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+
+  /* 설치 안내는 설치된 아이콘으로 열었거나, 설치했다고 표시했거나, '나중에'를 누른 지 7일이 안 됐으면 보이지 않음 */
+  var later = Number(store.get(KEY_LATER) || 0);
+  var suppressed = standalone || store.get(KEY_INSTALLED) === 'Y' || (Date.now() - later < 7 * 864e5);
+  if (standalone) store.set(KEY_INSTALLED, 'Y');
+
+  var sheet = document.getElementById('sheet'), body = document.getElementById('sheetBody'),
+      btns = document.getElementById('sheetBtns'), sub = document.getElementById('sheetSub'), arrow = document.getElementById('arrow');
+  var deferred = null;
+
+  var shareIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="공유"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  var plusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-linecap="round" aria-label="추가"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+
+  function steps(list) {
+    return '<ol class="steps">' + list.map(function (s, i) { return '<li><span class="n">' + (i + 1) + '</span><span>' + s + '</span></li>'; }).join('') + '</ol>';
+  }
+  function hide() { sheet.classList.add('hidden'); arrow.classList.add('hidden'); }
+  function laterBtn() {
+    var b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = '나중에';
+    b.onclick = function () { store.set(KEY_LATER, String(Date.now())); hide(); };
+    return b;
+  }
+  function doneBtn() {
+    var b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = '이미 설치했어요';
+    b.onclick = function () { store.set(KEY_INSTALLED, 'Y'); hide(); };
+    return b;
+  }
+  function show(html, primary, subText) {
+    body.innerHTML = html || '';
+    btns.innerHTML = '';
+    if (primary) btns.appendChild(primary);
+    btns.appendChild(doneBtn());
+    btns.appendChild(laterBtn());
+    if (subText) sub.textContent = subText;
+    sheet.classList.remove('hidden');
+  }
+
+  function render() {
+    if (suppressed) return;
+    if (isInApp) {
+      var here = location.href.split('#')[0];
+      var a = document.createElement('a');
+      a.className = 'btn kakao';
+      a.textContent = (isIOS ? '사파리로' : '크롬으로') + ' 열기';
+      a.href = isKakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here) : here;
+      if (!isKakao) a.target = '_blank';
+      show(steps([
+        (isKakao ? '카카오톡' : '이 앱') + ' 안에서는 홈 화면에 설치할 수 없어요.',
+        '아래 노란 버튼으로 ' + (isIOS ? '사파리' : '크롬') + '에서 열어 주세요.',
+        '버튼이 안 되면 ' + (isIOS ? '오른쪽 아래 공유(⋯) → ‘Safari로 열기’' : '오른쪽 위 ⋮ → ‘다른 브라우저로 열기’')
+      ]), isKakao ? a : null, '먼저 ' + (isIOS ? '사파리' : '크롬') + '로 열어야 해요');
+      return;
+    }
+    if (isIOS) {
+      show(steps([
+        '아래쪽 ' + shareIcon + ' <b>공유</b> 버튼을 누르세요' + (isIOSSafari ? '' : ' (주소창 옆에 있을 수도 있어요)'),
+        '메뉴를 올려 ' + plusIcon + ' <b>홈 화면에 추가</b>를 누르세요',
+        '오른쪽 위 <b>추가</b>를 누르면 끝!'
+      ]), null, '공유 버튼으로 한 번만 추가하면 돼요');
+      if (isIOSSafari && !/iPad/i.test(ua)) { arrow.classList.remove('hidden'); sheet.style.bottom = 'calc(44px + env(safe-area-inset-bottom))'; }
+      return;
+    }
+    if (deferred) {
+      var b = document.createElement('button');
+      b.className = 'btn pri'; b.textContent = '홈 화면에 설치';
+      b.onclick = function () {
+        deferred.prompt();
+        deferred.userChoice.then(function (r) {
+          if (r && r.outcome === 'accepted') { store.set(KEY_INSTALLED, 'Y'); hide(); }
+          deferred = null;
+        });
+      };
+      show('', b, '버튼 한 번이면 아이콘이 생겨요');
+      return;
+    }
+    if (isAndroid) {
+      var samsung = /SamsungBrowser/i.test(ua);
+      show(steps(samsung
+        ? ['아래쪽 <b>≡ 메뉴</b>를 누르세요', '<b>현재 페이지 추가</b> → <b>홈 화면</b>을 누르세요', '<b>추가</b>를 누르면 끝!']
+        : ['오른쪽 위 <b>⋮</b> 메뉴를 누르세요', '<b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 누르세요', '<b>설치</b> 또는 <b>추가</b>를 누르면 끝!']
+      ), null, '메뉴에서 한 번만 추가하면 돼요');
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    render();
+  });
+  window.addEventListener('appinstalled', function () { store.set(KEY_INSTALLED, 'Y'); hide(); });
+
+  /* 안드로이드 크롬은 설치 버튼 신호가 조금 늦게 오므로 잠깐 기다렸다가 안내 */
+  setTimeout(render, isAndroid && !isInApp ? 1500 : 300);
+})();
+</script>
+</body>
+</html>
