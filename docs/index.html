@@ -80,7 +80,9 @@
 
   /* 앱 불러오기: 설치 페이지 안에서는 앱의 자체 설치 안내를 숨기도록 mode=app 전달 */
   var frame = document.getElementById('app');
-  frame.src = EXEC_URL + '?mode=app' + (standalone ? '&installed=1' : '');
+  var startDoc = (location.search.match(/[?&]doc=([0-9A-Za-z-]{1,20})/) || [])[1] || '';
+  frame.src = EXEC_URL + '?mode=app' + (standalone ? '&installed=1' : '') + (startDoc ? '&doc=' + startDoc : '');
+  if (startDoc && history.replaceState) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   frame.addEventListener('load', function () { document.getElementById('splash').classList.add('gone'); });
   setTimeout(function () { document.getElementById('splash').classList.add('gone'); }, 6000);
 
@@ -121,6 +123,7 @@
     btns.appendChild(doneBtn());
     btns.appendChild(laterBtn());
     if (subText) sub.textContent = subText;
+    document.getElementById('sheetTitle').textContent = '홈 화면에 앱 설치';
     sheet.classList.remove('hidden');
   }
 
@@ -177,6 +180,92 @@
     render();
   });
   window.addEventListener('appinstalled', function () { store.set(KEY_INSTALLED, 'Y'); hide(); });
+
+  /* ───── 결재 알림(푸시): 앱 화면(구글)이 요청하면 이 겉 화면이 알림 허용·토큰 발급·아이콘 숫자를 맡습니다 ───── */
+  var FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  var KEY_PUSH_LATER = 'mhb.pushLater';
+  var push = { win: null, origin: '', web: null, vapid: '' };
+  var fbReady = null;
+  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function post(m) { if (push.win) { try { push.win.postMessage(Object.assign({ mhb: 1 }, m), push.origin); } catch (e) {} } }
+  function loadScript(src) {
+    return new Promise(function (ok, no) { var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+  }
+  function loadFb() {
+    if (!fbReady) fbReady = loadScript(FB + 'firebase-app-compat.js').then(function () { return loadScript(FB + 'firebase-messaging-compat.js'); });
+    return fbReady;
+  }
+  function getPushToken() {
+    return loadFb().then(function () {
+      if (!firebase.apps.length) firebase.initializeApp(push.web);
+      return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; });
+    }).then(function (reg) {
+      return firebase.messaging().getToken({ vapidKey: push.vapid, serviceWorkerRegistration: reg });
+    });
+  }
+  function setBadge(n) {
+    try { if (navigator.setAppBadge) { (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } } catch (e) {}
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(function (reg) { return reg.getNotifications ? reg.getNotifications() : []; })
+        .then(function (list) { list.forEach(function (x) { x.close(); }); }).catch(function () {});
+    }
+  }
+  function showPush() {
+    document.getElementById('sheetTitle').textContent = '결재 알림 받기';
+    sub.textContent = '검토·결재할 차례가 오면 알려 드려요';
+    body.innerHTML = steps(['아래 <b>알림 허용</b>을 누르세요', '휴대폰에서 묻는 창이 뜨면 <b>허용</b>을 누르세요']);
+    btns.innerHTML = '';
+    var b = document.createElement('button'); b.className = 'btn pri'; b.textContent = '알림 허용';
+    b.onclick = function () {
+      b.disabled = true; b.textContent = '설정 중…';
+      var req;
+      try { req = Notification.requestPermission(); } catch (e) { req = null; }
+      Promise.resolve(req).then(function (perm) {
+        perm = perm || Notification.permission;
+        if (perm !== 'granted') {
+          hide();
+          post({ type: 'push-fail', permission: perm, message: perm === 'denied' ? '알림을 허용하지 않았습니다. 휴대폰 설정에서 바꿀 수 있어요.' : '알림 허용을 누르지 않았습니다.' });
+          return;
+        }
+        return getPushToken().then(function (t) { hide(); post({ type: 'token', token: t }); });
+      }).catch(function (err) { hide(); post({ type: 'push-fail', message: '알림을 켜지 못했습니다: ' + ((err && err.message) || err) }); });
+    };
+    var c = document.createElement('button'); c.className = 'btn ghost'; c.textContent = '취소'; c.onclick = hide;
+    btns.appendChild(b); btns.appendChild(c);
+    arrow.classList.add('hidden'); sheet.style.bottom = '';
+    sheet.classList.remove('hidden');
+  }
+  window.addEventListener('message', function (e) {
+    var host = '';
+    try { host = new URL(e.origin).hostname; } catch (x) {}
+    if (!/\.googleusercontent\.com$/.test(host)) return;
+    var m = e.data || {};
+    if (m.mhb !== 1) return;
+    push.win = e.source; push.origin = e.origin;
+    if (m.type === 'hello') {
+      push.web = m.web || null; push.vapid = m.vapid || '';
+      setBadge(Number(m.count) || 0);
+      var st = { type: 'status', supported: pushSupported() && !!push.web, ios: isIOS, standalone: standalone,
+        permission: window.Notification ? Notification.permission : 'unsupported',
+        later: Date.now() - Number(store.get(KEY_PUSH_LATER) || 0) < 7 * 864e5 };
+      if (st.supported) loadFb().catch(function () {});
+      if (st.supported && st.permission === 'granted') getPushToken().then(function (t) { st.token = t; post(st); }, function () { post(st); });
+      else post(st);
+    }
+    if (m.type === 'badge') setBadge(Number(m.count) || 0);
+    if (m.type === 'later') store.set(KEY_PUSH_LATER, String(Date.now()));
+    if (m.type === 'ask') showPush();
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var m = e.data || {};
+      if (m.mhb === 'open') {
+        var d = (String(m.link || '').match(/[?&]doc=([0-9A-Za-z-]{1,20})/) || [])[1];
+        if (d) post({ type: 'open-doc', docNo: d });
+      }
+      if (m.mhb === 'pushed') post({ type: 'refresh' });
+    });
+  }
 
   /* 안드로이드 크롬은 설치 버튼 신호가 조금 늦게 오므로 잠깐 기다렸다가 안내 */
   setTimeout(render, isAndroid && !isInApp ? 1500 : 300);
