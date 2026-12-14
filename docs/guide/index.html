@@ -302,6 +302,7 @@
     <div class="topic">
       <h3>⑥ 결재 라인 확인하기</h3>
       <p>분과와 금액에 맞는 <b>기본 결재 라인</b>이 저절로 들어옵니다. 필요하면 고칠 수 있습니다.</p>
+      <div class="tip"><b>💡</b><b>전결 규정</b>: 정해진 금액(기본 10만 원) 이하 지출은 <b>기안자 → 재정부장(검토) → 분과장(전결)</b> 라인이 들어옵니다. 분과장이 직접 올리면 <b>분과장 → 재정부장(전결)</b>입니다. 결재 라인 위에 <span class="ui green">전결 규정</span> 표시가 보입니다.</div>
       <div class="mock">
         <div class="mt">결재 라인</div>
         <div class="line"><span class="h">　</span>박성도 (나)<span class="tag">상신</span></div>
@@ -404,6 +405,14 @@
         </div>
       </div>
     </div>
+    <div class="topic">
+      <h3>전결과 공람</h3>
+      <ul>
+        <li>전결 규정 문서는 마지막 분(분과장 또는 재정부장)이 <b>전결권자</b>로 결재를 끝냅니다. 결재란에는 「전결」로 표시됩니다.</li>
+        <li>전결로 끝난 문서는 <b>공람자</b>(예: 담임목사)에게 알림이 갑니다. 공람자는 <span class="ui">결재함</span><span class="arrow">›</span><b>공람 문서</b>에서 문서를 열고 <span class="ui dark">공람 확인</span>을 누릅니다.</li>
+        <li>검토자가 <span class="ui green">전결</span> 버튼으로 끝낸 문서도 같은 공람자에게 공람됩니다.</li>
+      </ul>
+    </div>
   </section>
 
   <!-- 5. 알림 -->
@@ -483,9 +492,10 @@
         <tr><td><span class="ui">전체 결재</span></td><td>모든 문서 조회, 연도·월별 PDF·엑셀 내려받기</td></tr>
         <tr><td><span class="ui">사용자별 기안</span></td><td>사람마다 올린 문서와 처리한 문서</td></tr>
         <tr><td><span class="ui">예산 관리</span></td><td>예산 항목·세부 예산 고치기, 예산 파일 올리기·샘플 내려받기, 추경·전용, 분과별 권한</td></tr>
-        <tr><td><span class="ui">구성원 관리</span></td><td>사용자 등록, 명단 일괄 업로드, 비밀번호 초기화</td></tr>
+        <tr><td><span class="ui">구성원 관리</span></td><td>사용자 등록(역할: 사용자·관리자), 분과장 지정, 명단 일괄 업로드, 비밀번호 초기화</td></tr>
         <tr><td><span class="ui">분과 관리</span></td><td>분과 추가·이름 바꾸기, 분과별로 쓸 수 있는 예산 정하기</td></tr>
         <tr><td><span class="ui">결재 라인</span></td><td>분과·금액별 기본 결재 라인 정하기</td></tr>
+        <tr><td><span class="ui">전결 규정</span></td><td>전결 기준 금액, 전결 라인, 공람자(예: 담임목사) 정하기</td></tr>
         <tr><td><span class="ui">설정</span></td><td>교회 이름, <b>회계연도</b>(모두가 쓰는 기본 연도), 알림, 첨부 개수·크기, 휴대폰 푸시 설정</td></tr>
         <tr><td><span class="ui">백업</span></td><td>연도별 백업(드라이브·엑셀), 매월 자동 백업 켜기·끄기</td></tr>
       </table></div>
@@ -493,7 +503,7 @@
     <div class="topic">
       <h3>사용자 등록과 비밀번호 초기화</h3>
       <ul>
-        <li><span class="ui">구성원 관리</span><span class="arrow">›</span><b>한 명 등록</b>: 이름, 직분, 분과, 역할(사용자·결재자·관리자)을 넣고 <span class="ui dark">등록</span>합니다.</li>
+        <li><span class="ui">구성원 관리</span><span class="arrow">›</span><b>한 명 등록</b>: 이름, 직분, 역할(사용자·관리자)을 넣고, 분과장이면 <b>분과장</b> 칸에서 맡은 분과를 고른 뒤 <span class="ui dark">등록</span>합니다.</li>
         <li><b>명단 일괄 업로드</b>: <span class="ui">빈 양식 내려받기</span>로 받은 엑셀에 명단을 채우거나, 엑셀에서 복사해 붙여 넣고 <span class="ui">미리보기</span><span class="arrow">›</span><span class="ui dark">반영</span>을 누릅니다.</li>
         <li><b>비밀번호 초기화</b>: 목록에서 사람을 고르고 <span class="ui">비번 초기화</span>를 누르면 임시 비밀번호가 나옵니다. 그 사람에게 전해 주세요.</li>
       </ul>
@@ -547,6 +557,16 @@
         <li>숫자로 모아 보려면 <span class="ui">선택 문서 엑셀 (목록·품목)</span>을 누릅니다. 엑셀 안에 <b>「문서 목록」</b>(문서마다 한 줄: 유형·사유·결재 라인·결재 의견 포함)과 <b>「품목 내역」</b>(품목마다 한 줄) 탭이 들어 있습니다.</li>
       </ol>
       <div class="tip"><b>💡</b>「첨부 사진도 함께」를 끄면 사진 없이 결재 문서만 빠르게 인쇄됩니다. 한 번에 300건까지 가능합니다.</div>
+    </div>
+    <div class="topic">
+      <h3>전결 규정 정하기</h3>
+      <ol>
+        <li><span class="ui">전결 규정</span>에서 <b>전결 규정 사용</b>을 켜고 <b>전결 기준 금액</b>(예: 100,000)과 적용할 문서 유형(재정)을 정합니다.</li>
+        <li><b>전결 라인 (일반 기안)</b>: 기본은 재정부장(검토) → 분과장(전결). ↑↓로 순서를 바꾸고, 「단계 추가」로 사람을 넣거나 ×로 뺍니다.</li>
+        <li><b>전결 라인 (분과장이 기안할 때)</b>: 기본은 재정부장(전결).</li>
+        <li><b>공람</b>에서 담임목사처럼 전결 문서를 받아 볼 분을 고르고 <span class="ui dark">저장</span>합니다.</li>
+      </ol>
+      <p>아래 표에서 분과마다 실제로 들어갈 사람을 미리 볼 수 있습니다. <span style="color:var(--bad);font-weight:700">미지정</span>이 보이면 <span class="ui">구성원 관리</span>의 <b>분과장</b> 칸이나 <span class="ui">분과 관리</span>에서 분과장을 정하세요. 재정부장은 재정부의 분과장입니다.</p>
     </div>
     <div class="topic">
       <h3>연도 바꾸기와 지난해 보기</h3>
