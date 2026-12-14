@@ -1,7 +1,7 @@
 {
-  "name": "매향교회 예산",
-  "short_name": "매향교회 예산",
-  "description": "매향교회 예산 관리 · 전자 결재",
+  "name": "매향교회 전자결재",
+  "short_name": "매향교회 전자결재",
+  "description": "매향교회 전자결재 · 예산 관리",
   "lang": "ko",
   "id": "./",
   "start_url": "./?source=pwa",

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매향교회 전자결재 사용 가이드북</title>
+<meta name="description" content="매향교회 전자결재 앱 사용 방법 - 결재 요청, 검토·결재, 알림, 인쇄, 관리자 기능">
+<meta name="theme-color" content="#2f5d8a">
+<link rel="icon" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --ink: #1f2933; --muted: #5f6b78; --line: #e2e6ea; --bg: #f5f7f9; --card: #fff;
+    --pri: #2f5d8a; --pri-soft: #e8eff7; --ok: #2e7d4f; --ok-soft: #e6f4ec; --warn: #b7791f; --warn-soft: #fdf3e1;
+    --bad: #c0392b; --bad-soft: #fbeae8; --gray-soft: #eef0f2; --gold: #d99a1e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 124px; }
+  html.smooth { scroll-behavior: smooth; }
+  body { margin: 0; font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink); background: var(--bg); font-size: 16px; line-height: 1.65; -webkit-text-size-adjust: 100%; word-break: keep-all; }
+  a { color: var(--pri); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px; }
+
+  header.hero { background: linear-gradient(135deg, #2f5d8a, #244a6f); color: #fff; padding: 28px 0 22px; }
+  .hero .wrap { display: flex; gap: 16px; align-items: center; }
+  .hero img { width: 64px; height: 64px; border-radius: 16px; background: #fff; flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  .hero h1 { margin: 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.3px; }
+  .hero p { margin: 4px 0 0; opacity: .85; font-size: 14.5px; }
+  body.embed header.hero { display: none; }
+  body.embed { background: #fff; }
+  body.embed .only-web { display: none !important; }
+
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(245,247,249,.96); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar .wrap { padding-top: 10px; padding-bottom: 10px; }
+  .search { position: relative; }
+  .search input { width: 100%; font: inherit; font-size: 16px; padding: 11px 14px 11px 40px; border: 1px solid #cfd6dd;
+    border-radius: 12px; background: #fff; outline: none; }
+  .search input:focus { border-color: var(--pri); box-shadow: 0 0 0 3px var(--pri-soft); }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-top: 9px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; font: inherit; font-size: 14px; padding: 6px 13px; border-radius: 999px; border: 1px solid #cfd6dd;
+    background: #fff; color: var(--ink); cursor: pointer; }
+  .chip.on { background: var(--pri); border-color: var(--pri); color: #fff; font-weight: 600; }
+
+  .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 18px 0 6px; }
+  @media (max-width: 560px) { .quick { grid-template-columns: 1fr 1fr; gap: 8px; } .quick a { padding: 12px; } .quick span { font-size: 12.5px; } }
+  .quick a { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px 15px; transition: border-color .15s, transform .15s; }
+  .quick a:hover { border-color: var(--pri); transform: translateY(-1px); }
+  .quick b { display: block; font-size: 15.5px; }
+  .quick span { font-size: 13.5px; color: var(--muted); }
+  .quick i { font-style: normal; font-size: 22px; display: block; margin-bottom: 4px; }
+
+  section.ch { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin: 16px 0; overflow: hidden; }
+  section.ch > h2 { margin: 0; font-size: 19px; padding: 16px 18px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--line); background: #fbfcfd; }
+  section.ch > h2 .no { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--pri); color: #fff;
+    font-size: 14px; display: grid; place-items: center; }
+  section.ch > h2 .who { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--gray-soft);
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .topic { padding: 4px 18px 16px; border-top: 1px dashed var(--line); }
+  .topic:first-of-type { border-top: 0; }
+  .topic h3 { font-size: 16.5px; margin: 14px 0 6px; }
+  .topic p { margin: 6px 0; }
+  .topic ol, .topic ul { margin: 6px 0; padding-left: 22px; }
+  .topic li { margin: 3px 0; }
+  .hidden { display: none !important; }
+
+  .ui { display: inline-block; font-size: .92em; font-weight: 600; padding: 0 7px; border-radius: 6px; background: var(--pri-soft);
+    color: var(--pri); white-space: nowrap; line-height: 1.6; }
+  .ui.dark { background: var(--pri); color: #fff; }
+  .ui.red { background: var(--bad-soft); color: var(--bad); }
+  .ui.green { background: var(--ok-soft); color: var(--ok); }
+  .ui.gray { background: var(--gray-soft); color: var(--muted); }
+  .arrow { color: var(--muted); margin: 0 3px; }
+
+  table.t { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+  table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 8px 8px; text-align: left; vertical-align: top; }
+  table.t th { background: #f6f8fa; font-size: 14px; color: #3c4752; white-space: nowrap; }
+  table.t td:first-child { white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .b-작성중, .b-회수 { background: var(--gray-soft); color: var(--muted); }
+  .b-결재중 { background: var(--pri-soft); color: var(--pri); }
+  .b-승인완료 { background: var(--ok-soft); color: var(--ok); }
+  .b-지급완료, .b-결재완료 { background: #e4e7eb; color: #4a5560; }
+  .b-반려, .b-보완요청 { background: var(--bad-soft); color: var(--bad); }
+
+  .tip, .warn { border-radius: 12px; padding: 10px 13px; margin: 10px 0; font-size: 15px; }
+  .tip { background: var(--pri-soft); }
+  .warn { background: var(--warn-soft); }
+  .tip b:first-child, .warn b:first-child { margin-right: 4px; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 10px 0; }
+  .flow .st { flex: 1 1 110px; background: #f6f8fa; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; text-align: center; }
+  .flow .st small { display: block; color: var(--muted); font-size: 12.5px; }
+  .flow .st b { font-size: 15px; }
+  .flow .st.me { background: var(--pri-soft); border-color: #bcd0e5; }
+  .flow .st.last { background: var(--ok-soft); border-color: #bfe0cb; }
+  .flow .ar { align-self: center; color: var(--muted); }
+
+  .mock { border: 1px solid #d5dbe1; border-radius: 14px; background: #fff; padding: 12px; margin: 10px 0; max-width: 420px;
+    box-shadow: 0 2px 10px rgba(31,41,51,.06); font-size: 14px; }
+  .mock .mt { font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .mock .seg { display: flex; gap: 0; border: 1px solid #cfd6dd; border-radius: 10px; overflow: hidden; margin: 6px 0; }
+  .mock .seg span { flex: 1; text-align: center; padding: 6px 0; }
+  .mock .seg span.on { background: var(--pri); color: #fff; font-weight: 700; }
+  .mock .line { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; margin: 5px 0; }
+  .mock .line .h { color: #9aa5b1; letter-spacing: -1px; }
+  .mock .line .tag { margin-left: auto; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--gray-soft); }
+  .mock .line .tag.f { background: var(--pri); color: #fff; }
+  .mock .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mock .b { padding: 6px 11px; border-radius: 9px; border: 1px solid #cfd6dd; font-weight: 600; font-size: 13.5px; }
+  .mock .b.p { background: var(--pri); color: #fff; border-color: var(--pri); }
+  .mock .b.r { color: var(--bad); border-color: #e6b7b1; }
+  .mock .b.g { color: var(--ok); border-color: #b9dcc6; }
+  .mock .stamps { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #555; text-align: center; font-size: 12.5px; }
+  .mock .stamps div { border-left: 1px solid #555; padding: 4px 2px; }
+  .mock .stamps div:first-child { border-left: 0; }
+  .mock .stamps .hd { background: #f1f3f5; font-weight: 700; border-bottom: 1px solid #555; }
+  .mock .stamps .okk { color: var(--ok); font-weight: 700; }
+
+  details.faq { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  details.faq summary { cursor: pointer; font-weight: 700; list-style: none; padding-right: 26px; position: relative; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '+'; position: absolute; right: 4px; top: -2px; font-size: 20px; color: var(--muted); }
+  details.faq[open] summary::after { content: '−'; }
+  details.faq p { margin: 8px 0 2px; }
+
+  mark { background: #ffe58a; padding: 0 1px; border-radius: 3px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 0 40px; }
+  .top-btn { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: var(--pri); color: #fff; font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; opacity: 0;
+    pointer-events: none; transition: opacity .2s; }
+  .top-btn.show { opacity: 1; pointer-events: auto; }
+
+  @media (max-width: 560px) {
+    .hero h1 { font-size: 21px; }
+    section.ch > h2 { font-size: 17.5px; padding: 14px 14px; }
+    section.ch > h2 .who { display: none; }
+    .topic { padding: 2px 14px 14px; }
+    table.t { font-size: 14.5px; }
+  }
+  @media print {
+    .bar, .top-btn, .quick { display: none !important; }
+    body { background: #fff; }
+    section.ch { break-inside: auto; border: 0; }
+    header.hero { background: #fff; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <img src="../icons/icon-192.png" alt="">
+    <div>
+      <h1>매향교회 전자결재<br>사용 가이드북</h1>
+      <p>결재 요청부터 검토·결재, 알림, 인쇄, 관리자 기능까지</p>
+    </div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="궁금한 내용 찾기 (예: 전결, 비밀번호, 인쇄)" aria-label="가이드북 검색">
+    </label>
+    <div class="chips" id="chips">
+      <button class="chip on" data-role="all">전체</button>
+      <button class="chip" data-role="start">처음 사용</button>
+      <button class="chip" data-role="writer">결재 올리는 분</button>
+      <button class="chip" data-role="approver">검토·결재하는 분</button>
+      <button class="chip" data-role="finance">재정부</button>
+      <button class="chip" data-role="admin">관리자</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <nav class="quick" id="quick" aria-label="바로가기">
+    <a href="#start"><i>📱</i><b>처음 시작하기</b><span>설치 · 로그인 · 비밀번호</span></a>
+    <a href="#request"><i>📝</i><b>결재 올리기</b><span>유형 · 품목 · 첨부 · 결재 라인</span></a>
+    <a href="#approve"><i>✅</i><b>검토·결재하기</b><span>결재함 · 전결 · 보완 요청</span></a>
+    <a href="#push"><i>🔔</i><b>휴대폰 알림 켜기</b><span>내 차례가 되면 알림</span></a>
+  </nav>
+
+  <!-- 1. 시작하기 -->
+  <section class="ch" id="start" data-roles="start writer approver finance admin">
+    <h2><span class="no">1</span>처음 시작하기<span class="who">모든 분</span></h2>
+
+    <div class="topic">
+      <h3>휴대폰 홈 화면에 설치하기</h3>
+      <p>교회에서 받은 <b>설치 주소</b>를 열면 설치 안내가 나옵니다. 앱 가게(앱스토어)에서 받는 앱이 아니라, 주소를 홈 화면에 붙여 두는 방식입니다.</p>
+      <div class="scroll"><table class="t">
+        <tr><th>휴대폰</th><th>방법</th></tr>
+        <tr><td>안드로이드</td><td><b>크롬</b>으로 열고 화면 아래 <span class="ui dark">설치</span> 버튼을 누릅니다.</td></tr>
+        <tr><td>아이폰</td><td><b>사파리</b>로 열고 아래쪽 <span class="ui">공유(□↑)</span><span class="arrow">›</span><span class="ui">홈 화면에 추가</span><span class="arrow">›</span><span class="ui">추가</span>를 누릅니다.</td></tr>
+        <tr><td>카카오톡에서 열었을 때</td><td>화면 위 안내에 따라 <b>크롬·사파리로 다시 열기</b>를 누른 뒤 설치합니다. 카톡 안에서는 설치가 되지 않습니다.</td></tr>
+      </table></div>
+      <div class="tip"><b>💡</b>설치한 뒤에는 홈 화면의 <b>매향교회 아이콘</b>으로 들어오세요. 앱 내용은 늘 최신으로 바뀌므로 다시 설치할 필요가 없습니다.</div>
+    </div>
+
+    <div class="topic">
+      <h3>첫 로그인과 비밀번호 바꾸기</h3>
+      <ol>
+        <li><b>이름</b>과 관리자에게 받은 <b>임시 비밀번호</b>를 넣고 <span class="ui dark">로그인</span>을 누릅니다.</li>
+        <li>처음 들어오면 <b>새 비밀번호</b>를 정하는 화면이 나옵니다. 본인만 아는 비밀번호로 바꾸세요.</li>
+        <li>나중에 바꾸려면 <span class="ui">내 정보</span><span class="arrow">›</span><b>비밀번호 바꾸기</b>에서 바꿉니다.</li>
+      </ol>
+      <div class="warn"><b>🔑</b>비밀번호를 잊었다면 <b>관리자</b>에게 초기화를 부탁하세요. 임시 비밀번호를 다시 받게 됩니다.</div>
+    </div>
+
+    <div class="topic">
+      <h3>메뉴 한눈에 보기</h3>
+      <div class="scroll"><table class="t">
+        <tr><th>메뉴</th><th>하는 일</th></tr>
+        <tr><td><span class="ui">대시보드</span></td><td>분과별 예산과 남은 금액, 이번 주·이번 달 결재 현황, 내가 처리할 문서 알림</td></tr>
+        <tr><td><span class="ui">결재 요청</span></td><td>새 결재 문서 쓰기 (재정·계획·기타)</td></tr>
+        <tr><td><span class="ui">내 요청</span></td><td>내가 올린 문서와 진행 상태, 임시저장한 문서</td></tr>
+        <tr><td><span class="ui">결재함</span></td><td>내가 검토·결재할 문서, 내가 처리한 문서</td></tr>
+        <tr><td><span class="ui">사용 가이드</span></td><td>지금 보고 계신 이 가이드북</td></tr>
+        <tr><td><span class="ui">내 정보</span></td><td>비밀번호 바꾸기, 휴대폰 알림 켜기</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 2. 결재 올리기 -->
+  <section class="ch" id="request" data-roles="writer">
+    <h2><span class="no">2</span>결재 올리기 (상신)<span class="who">결재 올리는 분</span></h2>
+
+    <div class="topic">
+      <h3>순서 한눈에</h3>
+      <div class="flow">
+        <div class="st"><small>1</small><b>유형·분과</b></div><span class="ar">›</span>
+        <div class="st"><small>2</small><b>예산·품목</b></div><span class="ar">›</span>
+        <div class="st"><small>3</small><b>지급·첨부</b></div><span class="ar">›</span>
+        <div class="st"><small>4</small><b>결재 라인</b></div><span class="ar">›</span>
+        <div class="st last"><small>5</small><b>상신</b></div>
+      </div>
+      <p>위쪽 메뉴 <span class="ui">결재 요청</span>을 누르면 새 문서 화면이 열립니다.</p>
+    </div>
+
+    <div class="topic">
+      <h3>① 문서 유형 고르기</h3>
+      <div class="mock"><div class="seg"><span class="on">재정</span><span>계획</span><span>기타</span></div></div>
+      <div class="scroll"><table class="t">
+        <tr><th>유형</th><th>언제 쓰나요</th><th>예산</th></tr>
+        <tr><td><b>재정</b></td><td>돈이 나가는 일 (물품 구입, 행사비, 정산)</td><td>예산 항목 필수 · 남은 예산에서 빠짐 · 지급 처리까지</td></tr>
+        <tr><td><b>계획</b></td><td>행사 계획, 사업 계획 승인</td><td>선택 · 남은 예산에 영향 없음</td></tr>
+        <tr><td><b>기타</b></td><td>보고, 협조 요청 등 그 밖의 문서</td><td>선택 · 남은 예산에 영향 없음</td></tr>
+      </table></div>
+    </div>
+
+    <div class="topic">
+      <h3>② 분과와 예산 항목</h3>
+      <ul>
+        <li><b>분과</b>는 모든 분과 중에서 고를 수 있습니다. 처음에는 내 분과가 골라져 있습니다.</li>
+        <li><b>예산 항목</b>을 고르면 그 항목의 <b>남은 금액</b>이 바로 보입니다.</li>
+        <li>금액이 남은 예산보다 많으면 <b>초과 사유</b>를 적는 칸이 나오고, 결재 라인에 <b>재정부 결재 단계</b>가 자동으로 붙습니다.</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <h3>③ 품목 적기</h3>
+      <ul>
+        <li>품목마다 카드 한 장입니다. <b>품목 이름</b>, <b>수량</b>, <b>단가</b>를 적으면 금액과 합계가 저절로 계산됩니다.</li>
+        <li>품목 이름이 길면 칸이 저절로 늘어납니다.</li>
+        <li><span class="ui">+ 품목 추가</span>로 줄을 늘리고, 카드의 <span class="ui gray">×</span>로 지웁니다.</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <h3>④ 지급 방법과 지급처</h3>
+      <div class="scroll"><table class="t">
+        <tr><th>지급 방법</th><th>설명</th></tr>
+        <tr><td><b>개인 선지출 후 정산</b></td><td>내 돈으로 먼저 사고 돌려받을 때. <b>지급처(은행 계좌번호와 받는 사람)</b>와 <b>영수증 첨부</b>가 꼭 필요합니다.</td></tr>
+        <tr><td>계좌이체</td><td>교회가 업체 계좌로 바로 보낼 때</td></tr>
+        <tr><td>법인카드</td><td>교회 카드로 결제할 때</td></tr>
+        <tr><td>현금</td><td>현금으로 지급할 때</td></tr>
+      </table></div>
+      <div class="tip"><b>💡</b>한 번 적은 지급처는 <b>최근 지급처</b> 버튼으로 다시 넣을 수 있습니다. 계좌번호가 들어 있어서 <b>본인이 올린 문서의 지급처만</b> 보입니다.</div>
+    </div>
+
+    <div class="topic">
+      <h3>⑤ 사유와 첨부파일</h3>
+      <ul>
+        <li><b>사유</b>(계획·기타는 <b>내용</b>)를 적습니다. 결재하는 분이 읽고 판단할 수 있게 구체적으로 적어 주세요.</li>
+        <li>영수증, 견적서, 계획서 사진이나 파일을 붙입니다. 휴대폰에서는 바로 사진을 찍어 올릴 수도 있습니다.</li>
+        <li>첨부한 <b>사진</b>은 인쇄할 때 다음 쪽에 함께 인쇄됩니다.</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <h3>⑥ 결재 라인 확인하기</h3>
+      <p>분과와 금액에 맞는 <b>기본 결재 라인</b>이 저절로 들어옵니다. 필요하면 고칠 수 있습니다.</p>
+      <div class="mock">
+        <div class="mt">결재 라인</div>
+        <div class="line"><span class="h">　</span>박성도 (나)<span class="tag">상신</span></div>
+        <div class="line"><span class="h">⠿</span>김부장 장로<span class="tag">검토</span></div>
+        <div class="line"><span class="h">⠿</span>이재정 집사<span class="tag">검토</span></div>
+        <div class="line"><span class="h">⠿</span>담임목사<span class="tag f">결재</span></div>
+      </div>
+      <div class="scroll"><table class="t">
+        <tr><th>이름표</th><th>뜻</th></tr>
+        <tr><td><span class="ui gray">상신</span></td><td>문서를 올리는 나</td></tr>
+        <tr><td><span class="ui">검토</span></td><td>중간에서 내용을 살펴보는 분</td></tr>
+        <tr><td><span class="ui dark">결재</span></td><td>맨 마지막에 최종 결정하는 분</td></tr>
+      </table></div>
+      <ul>
+        <li><b>순서 바꾸기</b>: 왼쪽 <b>⠿</b> 손잡이를 꾹 눌러 끌어 옮기거나 <span class="ui gray">↑</span><span class="ui gray">↓</span>를 누릅니다. 이름표(검토·결재)는 위치에 따라 저절로 바뀝니다.</li>
+        <li><b>사람 더하기</b>: 이름을 검색해 <span class="ui">+ 추가</span>를 누릅니다.</li>
+        <li><b>빼기</b>: <span class="ui gray">×</span>를 누릅니다. <b>기본 필수</b> 표시가 있어도 뺄 수 있습니다.</li>
+        <li>처음 라인으로 되돌리려면 <span class="ui">기본 라인 다시 불러오기</span>를 누릅니다.</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <h3>⑦ 임시저장과 상신</h3>
+      <ul>
+        <li><span class="ui">임시저장</span>: 아직 올리지 않고 저장만 합니다. <span class="ui">내 요청</span> 맨 위 <b>「작성 중」</b> 목록에서 이어서 쓸 수 있습니다.</li>
+        <li><span class="ui dark">상신</span>: 결재 라인의 첫 번째 분에게 문서가 넘어갑니다. 그분에게 알림이 갑니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. 내 요청 -->
+  <section class="ch" id="mydocs" data-roles="writer">
+    <h2><span class="no">3</span>내 문서 확인하기<span class="who">결재 올리는 분</span></h2>
+    <div class="topic">
+      <h3>문서 상태</h3>
+      <p><span class="ui">내 요청</span>에서 내가 올린 문서와 지금 상태를 볼 수 있습니다.</p>
+      <div class="scroll"><table class="t">
+        <tr><th>상태</th><th>뜻</th></tr>
+        <tr><td><span class="badge b-작성중">작성중</span></td><td>임시저장만 한 문서. 아직 아무에게도 가지 않았습니다.</td></tr>
+        <tr><td><span class="badge b-결재중">결재중</span></td><td>검토·결재가 진행 중입니다. 지금 누구 차례인지 함께 보입니다.</td></tr>
+        <tr><td><span class="badge b-보완요청">보완요청</span></td><td>고쳐서 다시 올려 달라는 요청을 받았습니다.</td></tr>
+        <tr><td><span class="badge b-반려">반려</span></td><td>결재하지 않기로 했습니다. 사유를 확인하세요.</td></tr>
+        <tr><td><span class="badge b-회수">회수</span></td><td>내가 결재 도중에 거둬들인 문서입니다.</td></tr>
+        <tr><td><span class="badge b-승인완료">승인완료</span></td><td>재정 문서의 결재가 끝났고, 재정부의 지급을 기다리는 중입니다.</td></tr>
+        <tr><td><span class="badge b-지급완료">지급완료</span></td><td>재정부가 돈을 지급했습니다.</td></tr>
+        <tr><td><span class="badge b-결재완료">결재완료</span></td><td>계획·기타 문서의 결재가 모두 끝났습니다.</td></tr>
+      </table></div>
+    </div>
+    <div class="topic">
+      <h3>회수하기, 보완해서 다시 올리기</h3>
+      <ul>
+        <li><b>회수</b>: <span class="badge b-결재중">결재중</span>인 내 문서를 열고 <span class="ui">회수</span>를 누르면 거둬들일 수 있습니다. 잘못 올렸을 때 씁니다.</li>
+        <li><b>다시 올리기</b>: 작성중·회수·보완요청 문서를 열고 <span class="ui">고치기 / 상신</span>을 누른 뒤, 고쳐서 다시 <span class="ui dark">상신</span>합니다.</li>
+        <li>필요 없는 임시저장 문서는 <span class="ui red">삭제</span>할 수 있습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. 검토·결재 -->
+  <section class="ch" id="approve" data-roles="approver">
+    <h2><span class="no">4</span>검토·결재하기<span class="who">검토·결재하는 분</span></h2>
+    <div class="topic">
+      <h3>내 차례인 문서 찾기</h3>
+      <ul>
+        <li><span class="ui">대시보드</span> 맨 위에 <b>「내가 처리할 결재 문서가 ○건 있습니다」</b> 알림이 보입니다. 누르면 결재함으로 갑니다.</li>
+        <li><span class="ui">결재함</span>의 <b>「내가 처리할 문서」</b>에 목록이 있습니다.</li>
+        <li>휴대폰 알림을 켜 두면 내 차례가 될 때 바로 알림이 옵니다 (<a href="#push">알림 켜기</a>).</li>
+      </ul>
+      <div class="flow">
+        <div class="st"><small>상신</small><b>박성도</b></div><span class="ar">›</span>
+        <div class="st me"><small>검토</small><b>김부장</b></div><span class="ar">›</span>
+        <div class="st"><small>검토</small><b>이재정</b></div><span class="ar">›</span>
+        <div class="st last"><small>결재</small><b>담임목사</b></div>
+      </div>
+      <p style="font-size:14.5px;color:var(--muted)">앞사람이 처리해야 다음 사람 차례가 됩니다. 아직 차례가 아닌 분에게는 알림이 가지 않습니다.</p>
+    </div>
+    <div class="topic">
+      <h3>검토하는 분의 버튼</h3>
+      <div class="mock"><div class="btns"><span class="b p">검토 완료</span><span class="b g">전결</span><span class="b">보완 요청</span><span class="b r">반려</span></div></div>
+      <div class="scroll"><table class="t">
+        <tr><th>버튼</th><th>결과</th></tr>
+        <tr><td><span class="ui dark">검토 완료</span></td><td>다음 분에게 문서가 넘어갑니다.</td></tr>
+        <tr><td><span class="ui green">전결</span></td><td>내가 최종 결정하고 문서를 끝냅니다. 뒤에 남은 분들은 <b>「전결로 생략」</b>으로 표시됩니다. 위임받은 범위 안에서만 쓰세요.</td></tr>
+        <tr><td><span class="ui">보완 요청</span></td><td>올린 분에게 고쳐 달라고 돌려보냅니다. <b>무엇을 고칠지</b> 꼭 적어 주세요.</td></tr>
+        <tr><td><span class="ui red">반려</span></td><td>결재하지 않고 끝냅니다. <b>사유</b>를 적어야 합니다.</td></tr>
+      </table></div>
+    </div>
+    <div class="topic">
+      <h3>마지막 결재자의 버튼</h3>
+      <div class="mock"><div class="btns"><span class="b p">승인</span><span class="b">보완 요청</span><span class="b r">반려</span></div></div>
+      <ul>
+        <li><span class="ui dark">승인</span>을 누르면 결재가 끝납니다. 재정 문서는 <span class="badge b-승인완료">승인완료</span>가 되어 재정부로 넘어가고, 계획·기타 문서는 <span class="badge b-결재완료">결재완료</span>가 됩니다.</li>
+        <li>의견 칸에 적은 내용은 문서와 인쇄물의 <b>결재 의견</b>에 남습니다.</li>
+      </ul>
+      <div class="mock">
+        <div class="mt">결재란 (인쇄물)</div>
+        <div class="stamps">
+          <div class="hd">상신</div><div class="hd">검토</div><div class="hd">검토</div><div class="hd">결재</div>
+          <div>박성도<br><span class="okk">상신</span></div><div>김부장<br><span class="okk">검토</span></div><div>이재정<br><span class="okk">검토</span></div><div>담임목사<br><span class="okk">승인</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 알림 -->
+  <section class="ch" id="push" data-roles="start writer approver finance admin">
+    <h2><span class="no">5</span>휴대폰 알림 켜기<span class="who">모든 분</span></h2>
+    <div class="topic">
+      <h3>켜는 방법</h3>
+      <ol>
+        <li>홈 화면의 <b>매향교회 아이콘</b>으로 앱을 엽니다.</li>
+        <li><span class="ui">대시보드</span> 위쪽 안내의 <span class="ui dark">알림 켜기</span>를 누릅니다. 또는 <span class="ui">내 정보</span><span class="arrow">›</span><b>휴대폰 알림</b>에서 누릅니다.</li>
+        <li><span class="ui dark">알림 허용</span>을 누르고, 휴대폰이 묻는 창에서 <b>허용</b>을 누릅니다.</li>
+        <li><span class="ui">시험 알림 보내기</span>로 알림이 오는지 확인합니다.</li>
+      </ol>
+    </div>
+    <div class="topic">
+      <h3>어떤 알림이 오나요</h3>
+      <div class="scroll"><table class="t">
+        <tr><th>받는 분</th><th>알림</th></tr>
+        <tr><td>검토·결재하는 분</td><td>내 차례가 되면 「검토 요청」「결재 요청」</td></tr>
+        <tr><td>올린 분</td><td>보완 요청, 반려, 결재 완료, 지급 완료</td></tr>
+        <tr><td>재정부(관리자)</td><td>재정 문서가 최종 승인되어 지급을 기다릴 때</td></tr>
+      </table></div>
+      <p>알림을 누르면 <b>그 문서가 바로</b> 열립니다. 아이폰은 아이콘에 내가 처리할 문서 수가 <b>숫자</b>로 보이고, 안드로이드는 점이나 숫자가 보입니다.</p>
+    </div>
+    <div class="topic">
+      <h3>알림이 안 켜질 때</h3>
+      <ul>
+        <li><b>아이폰</b>은 iOS 16.4 이상이어야 하고, 사파리가 아니라 <b>홈 화면 아이콘</b>으로 연 앱에서만 켤 수 있습니다.</li>
+        <li>예전에 <b>허용 안 함</b>을 눌렀다면 휴대폰 설정에서 바꿉니다.
+          <ul>
+            <li>아이폰: 설정 › 알림 › 매향교회 전자결재 › 알림 허용</li>
+            <li>안드로이드: 설정 › 애플리케이션 › 매향교회 전자결재 › 알림</li>
+          </ul>
+        </li>
+        <li>로그아웃하면 그 휴대폰으로는 알림이 오지 않습니다. 다시 로그인하면 됩니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. 인쇄 -->
+  <section class="ch" id="print" data-roles="writer approver finance admin">
+    <h2><span class="no">6</span>인쇄·PDF로 저장하기<span class="who">모든 분</span></h2>
+    <div class="topic">
+      <ol>
+        <li>문서를 열고 오른쪽 위 <span class="ui">인쇄 / PDF</span>를 누릅니다.</li>
+        <li>인쇄 창에서 프린터를 고르거나, 대상을 <b>「PDF로 저장」</b>으로 고르면 PDF 파일이 됩니다.</li>
+      </ol>
+      <ul>
+        <li>결재 문서는 내용이 많아도 <b>A4 한 쪽</b>에 맞춰 들어갑니다.</li>
+        <li>첨부한 <b>사진</b>은 다음 쪽부터 한 쪽에 <b>4장까지</b> 인쇄됩니다. PDF·한글 파일 같은 첨부는 파일 이름만 표시됩니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. 재정부 -->
+  <section class="ch" id="finance" data-roles="finance admin">
+    <h2><span class="no">7</span>지급 처리하기<span class="who">재정부</span></h2>
+    <div class="topic">
+      <ol>
+        <li>위쪽 <span class="ui">관리자 모드</span><span class="arrow">›</span><span class="ui">지급 처리</span>를 누릅니다. <span class="badge b-승인완료">승인완료</span> 문서가 모여 있습니다.</li>
+        <li>문서를 열고 <b>지급일</b>, <b>지급액</b>을 적습니다. 이체 확인증 같은 <b>지급 증빙</b>을 붙일 수 있습니다.</li>
+        <li><span class="ui dark">지급 완료</span>를 누르면 <span class="badge b-지급완료">지급완료</span>가 되고, 올린 분에게 알림이 갑니다.</li>
+      </ol>
+      <div class="tip"><b>💡</b>개인 선지출 후 정산 문서는 지급처 칸에 적힌 <b>계좌와 받는 사람</b>으로 보내면 됩니다.</div>
+    </div>
+  </section>
+
+  <!-- 8. 관리자 -->
+  <section class="ch" id="admin" data-roles="admin">
+    <h2><span class="no">8</span>관리자 기능<span class="who">관리자</span></h2>
+    <div class="topic">
+      <p>관리자로 로그인하면 위쪽에 <span class="ui">관리자 모드</span> 버튼이 보입니다. 누를 때마다 일반 화면과 관리자 화면이 바뀝니다.</p>
+      <div class="scroll"><table class="t">
+        <tr><th>메뉴</th><th>하는 일</th></tr>
+        <tr><td><span class="ui">관리자 대시보드</span></td><td>교회 전체 예산·집행·잔액, 결재 현황</td></tr>
+        <tr><td><span class="ui">지급 처리</span></td><td>승인완료 문서 지급 (<a href="#finance">7장</a>)</td></tr>
+        <tr><td><span class="ui">전체 결재</span></td><td>모든 문서 조회, 연도·월별 PDF·엑셀 내려받기</td></tr>
+        <tr><td><span class="ui">사용자별 기안</span></td><td>사람마다 올린 문서와 처리한 문서</td></tr>
+        <tr><td><span class="ui">예산 관리</span></td><td>연도별 예산 항목·금액·주관 분과 고치기, 예산·잔액 내려받기</td></tr>
+        <tr><td><span class="ui">구성원 관리</span></td><td>사용자 등록, 명단 일괄 업로드, 비밀번호 초기화</td></tr>
+        <tr><td><span class="ui">분과 관리</span></td><td>분과 추가·이름 바꾸기, 분과별로 쓸 수 있는 예산 정하기</td></tr>
+        <tr><td><span class="ui">결재 라인</span></td><td>분과·금액별 기본 결재 라인 정하기</td></tr>
+        <tr><td><span class="ui">설정</span></td><td>교회 이름, 알림, 첨부 개수·크기, 휴대폰 푸시 설정</td></tr>
+      </table></div>
+    </div>
+    <div class="topic">
+      <h3>사용자 등록과 비밀번호 초기화</h3>
+      <ul>
+        <li><span class="ui">구성원 관리</span><span class="arrow">›</span><b>한 명 등록</b>: 이름, 직분, 분과, 역할(사용자·결재자·관리자)을 넣고 <span class="ui dark">등록</span>합니다.</li>
+        <li><b>명단 일괄 업로드</b>: <span class="ui">빈 양식 내려받기</span>로 받은 엑셀에 명단을 채우거나, 엑셀에서 복사해 붙여 넣고 <span class="ui">미리보기</span><span class="arrow">›</span><span class="ui dark">반영</span>을 누릅니다.</li>
+        <li><b>비밀번호 초기화</b>: 목록에서 사람을 고르고 <span class="ui">비번 초기화</span>를 누르면 임시 비밀번호가 나옵니다. 그 사람에게 전해 주세요.</li>
+      </ul>
+    </div>
+    <div class="topic">
+      <h3>기본 결재 라인 정하기</h3>
+      <ul>
+        <li><span class="ui">결재 라인</span>에서 <span class="ui">+ 라인 추가</span>로 라인을 만들고, 적용할 분과·금액 범위·우선순위를 정합니다.</li>
+        <li><span class="ui">+ 단계 추가</span>로 사람을 넣습니다. 마지막 사람이 <b>결재</b>, 나머지는 <b>검토</b>가 됩니다.</li>
+        <li><b>필수</b>로 표시한 단계는 결재 요청 화면에 「기본 필수」로 보입니다. 올리는 분이 필요하면 빼거나 바꿀 수 있습니다.</li>
+      </ul>
+    </div>
+    <div class="topic">
+      <h3>연도·월별로 결재 서류 내려받기</h3>
+      <ol>
+        <li><span class="ui">전체 결재</span>에서 <b>연도</b>와 <b>월</b>을 고릅니다. 월을 <b>전체</b>로 두면 1년 치입니다.</li>
+        <li>목록의 체크 칸으로 문서를 고릅니다. 처음에는 모두 골라져 있습니다.</li>
+        <li><span class="ui dark">선택 문서 PDF 내려받기 / 인쇄</span>를 누르고 인쇄 창에서 <b>「PDF로 저장」</b>을 고릅니다. 파일 이름은 「결재서류_2026년_12월」처럼 붙습니다.</li>
+        <li>목록만 필요하면 <span class="ui">선택 목록 엑셀</span>을 누릅니다.</li>
+      </ol>
+      <div class="tip"><b>💡</b>「첨부 사진도 함께」를 끄면 사진 없이 결재 문서만 빠르게 인쇄됩니다. 한 번에 300건까지 가능합니다.</div>
+    </div>
+    <div class="topic">
+      <h3>휴대폰 푸시 알림 설정 (처음 한 번)</h3>
+      <ul>
+        <li><span class="ui">설정</span><span class="arrow">›</span><b>휴대폰 푸시 알림</b>에 Firebase <b>웹 설정</b>과 <b>웹 푸시 인증서 키</b>를 넣고 저장합니다.</li>
+        <li>서버 키(JSON)는 Apps Script <b>스크립트 속성 FCM_SERVICE_ACCOUNT</b>에만 넣습니다. 시트나 채팅에 올리지 마세요.</li>
+        <li>설정 화면에서 ✅ 표시와 <b>알림을 켠 휴대폰 수</b>를 확인할 수 있습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. FAQ -->
+  <section class="ch" id="faq" data-roles="start writer approver finance admin">
+    <h2><span class="no">?</span>자주 묻는 질문<span class="who">모든 분</span></h2>
+    <div class="topic">
+      <details class="faq"><summary>임시저장한 문서는 어디 있나요?</summary>
+        <p><span class="ui">내 요청</span> 맨 위 <b>「작성 중 (임시저장·회수)」</b> 목록에 있습니다. 문서를 열고 <span class="ui">고치기 / 상신</span>을 누르면 이어서 쓸 수 있습니다.</p></details>
+      <details class="faq"><summary>결재 라인에서 필수인 분을 빼도 되나요?</summary>
+        <p>네, 뺄 수 있습니다. 다만 교회에서 정한 절차가 있다면 그에 맞게 올려 주세요. 빼거나 바꾼 결재 라인은 문서에 그대로 기록됩니다.</p></details>
+      <details class="faq"><summary>전결은 언제 쓰나요?</summary>
+        <p>검토하는 분이 위임받은 범위 안의 일을 스스로 최종 결정할 때 씁니다. 전결하면 뒤에 남은 분들의 단계는 「전결로 생략」으로 남습니다. 마지막 결재자에게는 전결 버튼이 없습니다.</p></details>
+      <details class="faq"><summary>잘못 올렸어요. 어떻게 하나요?</summary>
+        <p>아직 <span class="badge b-결재중">결재중</span>이면 문서를 열고 <span class="ui">회수</span>를 누른 뒤 고쳐서 다시 상신하세요. 결재가 끝난 문서는 관리자에게 문의하세요.</p></details>
+      <details class="faq"><summary>계획 문서도 예산을 골라야 하나요?</summary>
+        <p>아니요. 계획·기타 문서는 예산 항목이 선택 사항이고, 골라도 남은 예산에서 빠지지 않습니다.</p></details>
+      <details class="faq"><summary>홈 화면 아이콘 이름이 예전 이름 그대로예요.</summary>
+        <p>홈 화면 이름은 설치할 때 정해집니다. 새 이름으로 보고 싶다면 아이콘을 지우고 설치 주소에서 다시 설치하세요. 다시 설치하지 않아도 앱은 그대로 잘 동작합니다.</p></details>
+      <details class="faq"><summary>휴대폰을 바꿨어요.</summary>
+        <p>새 휴대폰에서 설치 주소로 다시 설치하고 로그인한 뒤, <span class="ui">내 정보</span>에서 알림을 다시 켜세요.</p></details>
+      <details class="faq"><summary>사진이 첨부되지 않아요.</summary>
+        <p>한 문서에 첨부할 수 있는 개수와 파일 크기가 정해져 있습니다. 너무 큰 사진은 줄여서 올리거나, 관리자에게 설정 변경을 부탁하세요.</p></details>
+    </div>
+  </section>
+
+  <p class="empty hidden" id="empty">찾는 내용이 없습니다. 다른 낱말로 찾아보세요.</p>
+</main>
+
+<footer>
+  매향교회 전자결재 사용 가이드북
+  <span class="only-web"> · <a href="../">앱 열기 / 설치하기</a></span>
+</footer>
+<button class="top-btn" id="topBtn" aria-label="맨 위로">↑</button>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  if (params.get('embed') === '1') document.body.classList.add('embed');
+  setTimeout(function () { document.documentElement.classList.add('smooth'); }, 600);
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.ch'));
+  var original = new Map();
+  sections.forEach(function (s) { s.querySelectorAll('.topic, details.faq').forEach(function (t) { original.set(t, t.innerHTML); }); });
+  var role = 'all', query = '';
+
+  function norm(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+  function highlight(node, q) {
+    if (!q) return;
+    var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+    var hits = [], n;
+    while ((n = walker.nextNode())) { if (n.nodeValue.toLowerCase().indexOf(q) >= 0) hits.push(n); }
+    hits.forEach(function (t) {
+      var text = t.nodeValue, low = text.toLowerCase(), frag = document.createDocumentFragment(), i = 0, k;
+      while ((k = low.indexOf(q, i)) >= 0) {
+        frag.appendChild(document.createTextNode(text.slice(i, k)));
+        var m = document.createElement('mark'); m.textContent = text.slice(k, k + q.length); frag.appendChild(m);
+        i = k + q.length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(i)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  function apply() {
+    var q = query.trim().toLowerCase(), nq = norm(q), any = false;
+    sections.forEach(function (s) {
+      var roleOk = role === 'all' || (s.getAttribute('data-roles') || '').split(' ').indexOf(role) >= 0;
+      var shown = 0;
+      s.querySelectorAll('.topic, details.faq').forEach(function (t) {
+        t.innerHTML = original.get(t);
+        var ok = !nq || norm(t.textContent).indexOf(nq) >= 0 || norm(s.querySelector('h2').textContent).indexOf(nq) >= 0;
+        t.classList.toggle('hidden', !ok);
+        if (ok) { shown++; if (q) { highlight(t, q); if (t.tagName === 'DETAILS') t.open = true; } }
+      });
+      var vis = roleOk && shown > 0;
+      s.classList.toggle('hidden', !vis);
+      if (vis) any = true;
+    });
+    document.getElementById('empty').classList.toggle('hidden', any);
+    document.getElementById('quick').classList.toggle('hidden', !!q || role !== 'all');
+  }
+  var timer;
+  document.getElementById('q').addEventListener('input', function (e) {
+    clearTimeout(timer); var v = e.target.value; timer = setTimeout(function () { query = v; apply(); }, 150);
+  });
+  document.getElementById('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    role = b.getAttribute('data-role');
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c === b); });
+    apply();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  var topBtn = document.getElementById('topBtn');
+  window.addEventListener('scroll', function () { topBtn.classList.toggle('show', window.scrollY > 600); }, { passive: true });
+  topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  var r = params.get('role');
+  if (r) { var c = document.querySelector('.chip[data-role="' + r + '"]'); if (c) c.click(); }
+})();
+</script>
+</body>
+</html>

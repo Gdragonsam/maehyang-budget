@@ -1,5 +1,5 @@
 // 설치용 페이지(겉 화면)만 저장해 두고, 예산 앱 자체는 항상 구글에서 새로 불러옵니다.
-var CACHE = 'mhb-shell-v2';
+var CACHE = 'mhb-shell-v3';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
@@ -34,7 +34,7 @@ self.addEventListener('push', function (e) {
   if (p.notification) { d.title = d.title || p.notification.title; d.body = d.body || p.notification.body; }
   var count = Number(d.count || 0);
   var jobs = [
-    self.registration.showNotification(d.title || '매향교회 예산', {
+    self.registration.showNotification(d.title || '매향교회 전자결재', {
       body: d.body || '', icon: 'icons/icon-192.png', tag: d.docNo ? 'doc-' + d.docNo : 'mhb', renotify: true,
       data: { link: d.link || self.registration.scope }
     }),
