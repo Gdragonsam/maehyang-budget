@@ -193,7 +193,7 @@
   </nav>
 
   <!-- 1. 시작하기 -->
-  <section class="ch" id="start" data-roles="start writer approver finance admin">
+  <section class="ch" id="start" data-roles="start">
     <h2><span class="no">1</span>처음 시작하기<span class="who">모든 분</span></h2>
 
     <div class="topic">
@@ -406,7 +406,7 @@
   </section>
 
   <!-- 5. 알림 -->
-  <section class="ch" id="push" data-roles="start writer approver finance admin">
+  <section class="ch" id="push" data-roles="start approver">
     <h2><span class="no">5</span>휴대폰 알림 켜기<span class="who">모든 분</span></h2>
     <div class="topic">
       <h3>켜는 방법</h3>
@@ -443,7 +443,7 @@
   </section>
 
   <!-- 6. 인쇄 -->
-  <section class="ch" id="print" data-roles="writer approver finance admin">
+  <section class="ch" id="print" data-roles="writer approver">
     <h2><span class="no">6</span>인쇄·PDF로 저장하기<span class="who">모든 분</span></h2>
     <div class="topic">
       <ol>
@@ -525,7 +525,7 @@
   </section>
 
   <!-- 9. FAQ -->
-  <section class="ch" id="faq" data-roles="start writer approver finance admin">
+  <section class="ch" id="faq" data-roles="start">
     <h2><span class="no">?</span>자주 묻는 질문<span class="who">모든 분</span></h2>
     <div class="topic">
       <details class="faq"><summary>임시저장한 문서는 어디 있나요?</summary>
@@ -610,7 +610,10 @@
     role = b.getAttribute('data-role');
     document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c === b); });
     apply();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    var first = sections.filter(function (x) { return !x.classList.contains('hidden'); })[0];
+    var bar = document.querySelector('.bar');
+    if (role !== 'all' && first) window.scrollTo({ top: first.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 12, behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   });
   var topBtn = document.getElementById('topBtn');
   window.addEventListener('scroll', function () { topBtn.classList.toggle('show', window.scrollY > 600); }, { passive: true });
