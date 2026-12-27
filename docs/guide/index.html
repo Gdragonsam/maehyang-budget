@@ -344,7 +344,7 @@
         <tr><td><span class="badge b-작성중">작성중</span></td><td>임시저장만 한 문서. 아직 아무에게도 가지 않았습니다.</td></tr>
         <tr><td><span class="badge b-결재중">결재중</span></td><td>검토·결재가 진행 중입니다. 지금 누구 차례인지 함께 보입니다.</td></tr>
         <tr><td><span class="badge b-보완요청">보완요청</span></td><td>고쳐서 다시 올려 달라는 요청을 받았습니다.</td></tr>
-        <tr><td><span class="badge b-반려">반려</span></td><td>결재하지 않기로 했습니다. 사유를 확인하세요.</td></tr>
+        <tr><td><span class="badge b-반려">반려</span></td><td>결재하지 않기로 했습니다. 사유를 확인하고, 고쳐서 다시 올리거나 삭제할 수 있습니다.</td></tr>
         <tr><td><span class="badge b-회수">회수</span></td><td>내가 결재 도중에 거둬들인 문서입니다.</td></tr>
         <tr><td><span class="badge b-승인완료">승인완료</span></td><td>재정 문서의 결재가 끝났고, 재정부의 지급을 기다리는 중입니다.</td></tr>
         <tr><td><span class="badge b-지급완료">지급완료</span></td><td>재정부가 돈을 지급했습니다.</td></tr>
@@ -355,8 +355,22 @@
       <h3>회수하기, 보완해서 다시 올리기</h3>
       <ul>
         <li><b>회수</b>: <span class="badge b-결재중">결재중</span>인 내 문서를 열고 <span class="ui">회수</span>를 누르면 거둬들일 수 있습니다. 잘못 올렸을 때 씁니다.</li>
-        <li><b>다시 올리기</b>: 작성중·회수·보완요청 문서를 열고 <span class="ui">고치기 / 상신</span>을 누른 뒤, 고쳐서 다시 <span class="ui dark">상신</span>합니다.</li>
-        <li>필요 없는 임시저장 문서는 <span class="ui red">삭제</span>할 수 있습니다.</li>
+        <li><b>다시 올리기</b>: 작성중·회수·보완요청·<b>반려</b> 문서를 열고 <span class="ui">고치기 / 상신</span>을 누른 뒤, 고쳐서 다시 <span class="ui dark">상신</span>합니다. 문서번호는 그대로이고, 반려 사유와 이전 처리 이력도 남습니다.</li>
+        <li><b>삭제</b>: 임시저장·회수·반려 문서는 <span class="ui red">삭제</span>할 수 있습니다. 한 번이라도 상신한 문서는 내 목록에서만 사라지고, 기록은 관리자가 볼 수 있게 남습니다.</li>
+      </ul>
+    </div>
+    <div class="topic">
+      <h3>공람자 지정하기</h3>
+      <ul>
+        <li>결재 중이거나 결재가 끝난 문서를 열고 <b>공람</b> 칸의 <span class="ui">공람자 지정</span>을 눌러 보여 드릴 분을 한 분씩 고르거나 <b>전체 선택</b>으로 모두 고릅니다. 고른 분에게 바로 <b>휴대폰 알림</b>이 갑니다. 이메일은 관리자가 지정하면서 <b>이메일로도 알리기</b>를 고른 때에만 보냅니다.</li>
+        <li>올린 분 본인, 관리자, 담임목사가 지정할 수 있습니다. 잘못 고른 분은 확인하기 전이면 이름 옆 <b>×</b>로 뺄 수 있습니다.</li>
+      </ul>
+    </div>
+    <div class="topic">
+      <h3>지난 문서를 복사해서 새로 쓰기</h3>
+      <ul>
+        <li>매달 비슷한 지출은 <span class="ui">결재 요청</span> 화면 위쪽 <span class="ui">지난 문서 불러오기</span>에서 고르거나, 지난 문서를 열고 <span class="ui">복사해서 새로 쓰기</span>를 누릅니다.</li>
+        <li>제목·예산 항목·품목·지급처·사유가 채워집니다. <b>지출 예정일과 첨부파일</b>은 새로 넣어 주세요. 결재 라인은 지금 기준의 기본 라인이 들어갑니다.</li>
       </ul>
     </div>
   </section>
@@ -431,7 +445,7 @@
       <h3>어떤 알림이 오나요</h3>
       <div class="scroll"><table class="t">
         <tr><th>받는 분</th><th>알림</th></tr>
-        <tr><td>검토·결재하는 분</td><td>내 차례가 되면 「검토 요청」「결재 요청」</td></tr>
+        <tr><td>검토·결재하는 분</td><td>내 차례가 되면 「검토 요청」「결재 요청」, 며칠째 처리하지 않으면 다시 알림 (관리자가 켠 경우)</td></tr>
         <tr><td>올린 분</td><td>보완 요청, 반려, 결재 완료, 지급 완료</td></tr>
         <tr><td>재정부(관리자)</td><td>재정 문서가 최종 승인되어 지급을 기다릴 때</td></tr>
       </table></div>
@@ -567,6 +581,14 @@
         <li><b>공람</b>에서 담임목사처럼 전결 문서를 받아 볼 분을 고르고 <span class="ui dark">저장</span>합니다.</li>
       </ol>
       <p>아래 표에서 분과마다 실제로 들어갈 사람을 미리 볼 수 있습니다. <span style="color:var(--bad);font-weight:700">미지정</span>이 보이면 <span class="ui">구성원 관리</span>의 <b>분과장</b> 칸이나 <span class="ui">분과 관리</span>에서 분과장을 정하세요. 재정부장은 재정부의 분과장입니다.</p>
+    </div>
+    <div class="topic">
+      <h3>결재 지연 알림 · 담임목사 · 삭제된 문서</h3>
+      <ul>
+        <li><b>결재 지연 알림</b>: <span class="ui">설정</span> 아래쪽에서 켜고 날수(기본 3일)를 정합니다. 매일 오전 9시쯤 확인해, 처리하지 않은 분에게 다시 알립니다.</li>
+        <li><b>담임목사</b>: <span class="ui">설정</span>에서 고르면 그분도 공람자를 지정할 수 있습니다.</li>
+        <li><b>삭제된 문서</b>: <span class="ui">전체 결재</span>에서 상태를 <b>삭제</b>로 고르면 볼 수 있습니다.</li>
+      </ul>
     </div>
     <div class="topic">
       <h3>연도 바꾸기와 지난해 보기</h3>

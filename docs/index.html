@@ -235,13 +235,35 @@
     arrow.classList.add('hidden'); sheet.style.bottom = '';
     sheet.classList.remove('hidden');
   }
+  /* 로그인 유지: 이 창(탭)을 닫을 때까지만 보관하고, 이 페이지 안에 띄운 앱 화면에만 돌려줍니다 */
+  var KEY_SESSION = 'mhb.session';
+  function fromApp(w) {
+    try {
+      for (var i = 0; w && w !== w.parent && i < 6; i++) { if (w.parent === window) return w === frame.contentWindow; w = w.parent; }
+    } catch (x) {}
+    return false;
+  }
   window.addEventListener('message', function (e) {
     var host = '';
     try { host = new URL(e.origin).hostname; } catch (x) {}
     if (!/\.googleusercontent\.com$/.test(host)) return;
     var m = e.data || {};
     if (m.mhb !== 1) return;
+    if (!fromApp(e.source)) return;
     push.win = e.source; push.origin = e.origin;
+    if (m.type === 'session') {
+      try {
+        if (m.token) sessionStorage.setItem(KEY_SESSION, JSON.stringify({ token: String(m.token), admin: m.admin === 'Y' ? 'Y' : 'N' }));
+        else sessionStorage.removeItem(KEY_SESSION);
+      } catch (x) {}
+      return;
+    }
+    if (m.type === 'session-get') {
+      var kept = {};
+      try { kept = JSON.parse(sessionStorage.getItem(KEY_SESSION) || '{}') || {}; } catch (x) {}
+      post({ type: 'session-is', token: kept.token || '', admin: kept.admin || 'N' });
+      return;
+    }
     if (m.type === 'hello') {
       push.web = m.web || null; push.vapid = m.vapid || '';
       setBadge(Number(m.count) || 0);
