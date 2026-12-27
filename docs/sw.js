@@ -1,5 +1,5 @@
 // 설치용 페이지(겉 화면)만 저장해 두고, 예산 앱 자체는 항상 구글에서 새로 불러옵니다.
-var CACHE = 'mhb-shell-v3';
+var CACHE = 'mhb-shell-v4';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {

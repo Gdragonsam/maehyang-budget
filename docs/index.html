@@ -78,6 +78,25 @@
   var isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|Whale|NAVER|KAKAOTALK/i.test(ua);
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
 
+  /* 태국어: 앱에서 고른 언어가 먼저, 고른 적이 없으면 휴대폰 언어를 따릅니다 */
+  var TH = {
+    '홈 화면에 앱 설치': 'ติดตั้งแอปบนหน้าจอโฮม', '홈 화면에 설치': 'ติดตั้งบนหน้าจอโฮม', '나중에': 'ไว้ทีหลัง', '이미 설치했어요': 'ติดตั้งแล้ว', '취소': 'ยกเลิก',
+    '매향교회 전자결재를 여는 중…': 'กำลังเปิดแอป…', '공유 버튼으로 한 번만 추가하면 돼요': 'เพิ่มด้วยปุ่มแชร์เพียงครั้งเดียว', '버튼 한 번이면 아이콘이 생겨요': 'กดปุ่มครั้งเดียวก็ได้ไอคอน',
+    '메뉴에서 한 번만 추가하면 돼요': 'เพิ่มจากเมนูเพียงครั้งเดียว', '크롬으로 열기': 'เปิดใน Chrome', '사파리로 열기': 'เปิดใน Safari',
+    '먼저 크롬으로 열어야 해요': 'ต้องเปิดใน Chrome ก่อน', '먼저 사파리로 열어야 해요': 'ต้องเปิดใน Safari ก่อน',
+    '카카오톡 안에서는 홈 화면에 설치할 수 없어요.': 'ติดตั้งจากใน KakaoTalk ไม่ได้', '이 앱 안에서는 홈 화면에 설치할 수 없어요.': 'ติดตั้งจากในแอปนี้ไม่ได้',
+    '아래 노란 버튼으로 크롬에서 열어 주세요.': 'กดปุ่มสีเหลืองด้านล่างเพื่อเปิดใน Chrome', '아래 노란 버튼으로 사파리에서 열어 주세요.': 'กดปุ่มสีเหลืองด้านล่างเพื่อเปิดใน Safari',
+    '버튼이 안 되면 오른쪽 아래 공유(⋯) → ‘Safari로 열기’': 'ถ้าปุ่มไม่ทำงาน กดแชร์ (⋯) มุมขวาล่าง → เปิดใน Safari', '버튼이 안 되면 오른쪽 위 ⋮ → ‘다른 브라우저로 열기’': 'ถ้าปุ่มไม่ทำงาน กด ⋮ มุมขวาบน → เปิดในเบราว์เซอร์อื่น',
+    '결재 알림 받기': 'รับการแจ้งเตือน', '검토·결재할 차례가 오면 알려 드려요': 'แจ้งเมื่อถึงคิวของคุณหรือเมื่อมีผลอนุมัติ', '알림 허용': 'อนุญาตการแจ้งเตือน', '설정 중…': 'กำลังตั้งค่า…',
+    '아래 <b>알림 허용</b>을 누르세요': 'กด <b>อนุญาตการแจ้งเตือน</b> ด้านล่าง', '휴대폰에서 묻는 창이 뜨면 <b>허용</b>을 누르세요': 'เมื่อโทรศัพท์ถาม ให้กด <b>อนุญาต</b>',
+    '아래쪽 <b>≡ 메뉴</b>를 누르세요': 'กด <b>≡ เมนู</b> ด้านล่าง', '<b>현재 페이지 추가</b> → <b>홈 화면</b>을 누르세요': 'กด <b>เพิ่มหน้านี้ไปยัง</b> → <b>หน้าจอโฮม</b>', '<b>추가</b>를 누르면 끝!': 'กด <b>เพิ่ม</b> เป็นอันเสร็จ',
+    '오른쪽 위 <b>⋮</b> 메뉴를 누르세요': 'กดเมนู <b>⋮</b> มุมขวาบน', '<b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 누르세요': 'กด <b>เพิ่มลงในหน้าจอหลัก</b> (หรือ <b>ติดตั้งแอป</b>)', '<b>설치</b> 또는 <b>추가</b>를 누르면 끝!': 'กด <b>ติดตั้ง</b> หรือ <b>เพิ่ม</b> เป็นอันเสร็จ',
+    '오른쪽 위 <b>추가</b>를 누르면 끝!': 'กด <b>เพิ่ม</b> มุมขวาบน เป็นอันเสร็จ'
+  };
+  function isThai() { var v = store.get('mhb.lang'); return v ? v === 'th' : /^th/i.test(navigator.language || ''); }
+  function t(s) { return isThai() && TH[s] ? TH[s] : s; }
+  if (isThai()) document.querySelector('#splash p').textContent = t('매향교회 전자결재를 여는 중…');
+
   /* 앱 불러오기: 설치 페이지 안에서는 앱의 자체 설치 안내를 숨기도록 mode=app 전달 */
   var frame = document.getElementById('app');
   var startDoc = (location.search.match(/[?&]doc=([0-9A-Za-z-]{1,20})/) || [])[1] || '';
@@ -103,16 +122,16 @@
   var plusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="#2f5d8a" stroke-width="2" stroke-linecap="round" aria-label="추가"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 
   function steps(list) {
-    return '<ol class="steps">' + list.map(function (s, i) { return '<li><span class="n">' + (i + 1) + '</span><span>' + s + '</span></li>'; }).join('') + '</ol>';
+    return '<ol class="steps">' + list.map(function (s, i) { return '<li><span class="n">' + (i + 1) + '</span><span>' + t(s) + '</span></li>'; }).join('') + '</ol>';
   }
   function hide() { sheet.classList.add('hidden'); arrow.classList.add('hidden'); }
   function laterBtn() {
-    var b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = '나중에';
+    var b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = t('나중에');
     b.onclick = function () { store.set(KEY_LATER, String(Date.now())); hide(); };
     return b;
   }
   function doneBtn() {
-    var b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = '이미 설치했어요';
+    var b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = t('이미 설치했어요');
     b.onclick = function () { store.set(KEY_INSTALLED, 'Y'); hide(); };
     return b;
   }
@@ -122,8 +141,8 @@
     if (primary) btns.appendChild(primary);
     btns.appendChild(doneBtn());
     btns.appendChild(laterBtn());
-    if (subText) sub.textContent = subText;
-    document.getElementById('sheetTitle').textContent = '홈 화면에 앱 설치';
+    if (subText) sub.textContent = t(subText);
+    document.getElementById('sheetTitle').textContent = t('홈 화면에 앱 설치');
     sheet.classList.remove('hidden');
   }
 
@@ -133,20 +152,20 @@
       var here = location.href.split('#')[0];
       var a = document.createElement('a');
       a.className = 'btn kakao';
-      a.textContent = (isIOS ? '사파리로' : '크롬으로') + ' 열기';
+      a.textContent = t((isIOS ? '사파리로' : '크롬으로') + ' 열기');
       a.href = isKakao ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here) : here;
       if (!isKakao) a.target = '_blank';
       show(steps([
         (isKakao ? '카카오톡' : '이 앱') + ' 안에서는 홈 화면에 설치할 수 없어요.',
         '아래 노란 버튼으로 ' + (isIOS ? '사파리' : '크롬') + '에서 열어 주세요.',
         '버튼이 안 되면 ' + (isIOS ? '오른쪽 아래 공유(⋯) → ‘Safari로 열기’' : '오른쪽 위 ⋮ → ‘다른 브라우저로 열기’')
-      ]), isKakao ? a : null, '먼저 ' + (isIOS ? '사파리' : '크롬') + '로 열어야 해요');
+      ]), isKakao ? a : null, '먼저 ' + (isIOS ? '사파리로' : '크롬으로') + ' 열어야 해요');
       return;
     }
     if (isIOS) {
       show(steps([
-        '아래쪽 ' + shareIcon + ' <b>공유</b> 버튼을 누르세요' + (isIOSSafari ? '' : ' (주소창 옆에 있을 수도 있어요)'),
-        '메뉴를 올려 ' + plusIcon + ' <b>홈 화면에 추가</b>를 누르세요',
+        isThai() ? 'กดปุ่ม ' + shareIcon + ' <b>แชร์</b> ด้านล่าง' + (isIOSSafari ? '' : ' (อาจอยู่ข้างช่องที่อยู่เว็บ)') : '아래쪽 ' + shareIcon + ' <b>공유</b> 버튼을 누르세요' + (isIOSSafari ? '' : ' (주소창 옆에 있을 수도 있어요)'),
+        isThai() ? 'เลื่อนเมนูขึ้น แล้วกด ' + plusIcon + ' <b>เพิ่มไปยังหน้าจอโฮม</b>' : '메뉴를 올려 ' + plusIcon + ' <b>홈 화면에 추가</b>를 누르세요',
         '오른쪽 위 <b>추가</b>를 누르면 끝!'
       ]), null, '공유 버튼으로 한 번만 추가하면 돼요');
       if (isIOSSafari && !/iPad/i.test(ua)) { arrow.classList.remove('hidden'); sheet.style.bottom = 'calc(44px + env(safe-area-inset-bottom))'; }
@@ -154,7 +173,7 @@
     }
     if (deferred) {
       var b = document.createElement('button');
-      b.className = 'btn pri'; b.textContent = '홈 화면에 설치';
+      b.className = 'btn pri'; b.textContent = t('홈 화면에 설치');
       b.onclick = function () {
         deferred.prompt();
         deferred.userChoice.then(function (r) {
@@ -185,7 +204,7 @@
   var FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
   var KEY_PUSH_LATER = 'mhb.pushLater';
   var push = { win: null, origin: '', web: null, vapid: '' };
-  var fbReady = null;
+  var fbReady = null, pushedAt = 0;
   function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function post(m) { if (push.win) { try { push.win.postMessage(Object.assign({ mhb: 1 }, m), push.origin); } catch (e) {} } }
   function loadScript(src) {
@@ -203,21 +222,22 @@
       return firebase.messaging().getToken({ vapidKey: push.vapid, serviceWorkerRegistration: reg });
     });
   }
-  function setBadge(n) {
+  /* 알림 목록은 앱을 보고 있을 때만 비웁니다. 뒤에 있는 앱이 방금 온 알림을 지우지 않게 합니다 */
+  function setBadge(n, keepNotes) {
     try { if (navigator.setAppBadge) { (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(function () {}); } } catch (e) {}
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && !keepNotes && document.visibilityState === 'visible') {
       navigator.serviceWorker.ready.then(function (reg) { return reg.getNotifications ? reg.getNotifications() : []; })
         .then(function (list) { list.forEach(function (x) { x.close(); }); }).catch(function () {});
     }
   }
   function showPush() {
-    document.getElementById('sheetTitle').textContent = '결재 알림 받기';
-    sub.textContent = '검토·결재할 차례가 오면 알려 드려요';
+    document.getElementById('sheetTitle').textContent = t('결재 알림 받기');
+    sub.textContent = t('검토·결재할 차례가 오면 알려 드려요');
     body.innerHTML = steps(['아래 <b>알림 허용</b>을 누르세요', '휴대폰에서 묻는 창이 뜨면 <b>허용</b>을 누르세요']);
     btns.innerHTML = '';
-    var b = document.createElement('button'); b.className = 'btn pri'; b.textContent = '알림 허용';
+    var b = document.createElement('button'); b.className = 'btn pri'; b.textContent = t('알림 허용');
     b.onclick = function () {
-      b.disabled = true; b.textContent = '설정 중…';
+      b.disabled = true; b.textContent = t('설정 중…');
       var req;
       try { req = Notification.requestPermission(); } catch (e) { req = null; }
       Promise.resolve(req).then(function (perm) {
@@ -230,13 +250,13 @@
         return getPushToken().then(function (t) { hide(); post({ type: 'token', token: t }); });
       }).catch(function (err) { hide(); post({ type: 'push-fail', message: '알림을 켜지 못했습니다: ' + ((err && err.message) || err) }); });
     };
-    var c = document.createElement('button'); c.className = 'btn ghost'; c.textContent = '취소'; c.onclick = hide;
+    var c = document.createElement('button'); c.className = 'btn ghost'; c.textContent = t('취소'); c.onclick = hide;
     btns.appendChild(b); btns.appendChild(c);
     arrow.classList.add('hidden'); sheet.style.bottom = '';
     sheet.classList.remove('hidden');
   }
-  /* 로그인 유지: 이 창(탭)을 닫을 때까지만 보관하고, 이 페이지 안에 띄운 앱 화면에만 돌려줍니다 */
-  var KEY_SESSION = 'mhb.session';
+  /* 로그인 유지: 로그인 상태는 창을 닫을 때까지, 자동 로그인 값(비밀번호 아님)과 언어는 로그아웃할 때까지 보관하고, 이 페이지 안에 띄운 앱 화면에만 돌려줍니다 */
+  var KEY_SESSION = 'mhb.session', KEY_AUTO = 'mhb.auto', KEY_LANG = 'mhb.lang';
   function fromApp(w) {
     try {
       for (var i = 0; w && w !== w.parent && i < 6; i++) { if (w.parent === window) return w === frame.contentWindow; w = w.parent; }
@@ -258,10 +278,12 @@
       } catch (x) {}
       return;
     }
+    if (m.type === 'auto') { store.set(KEY_AUTO, String(m.token || '').slice(0, 200)); return; }
+    if (m.type === 'lang') { store.set(KEY_LANG, m.lang === 'th' ? 'th' : 'ko'); return; }
     if (m.type === 'session-get') {
       var kept = {};
       try { kept = JSON.parse(sessionStorage.getItem(KEY_SESSION) || '{}') || {}; } catch (x) {}
-      post({ type: 'session-is', token: kept.token || '', admin: kept.admin || 'N' });
+      post({ type: 'session-is', token: kept.token || '', admin: kept.admin || 'N', auto: store.get(KEY_AUTO) || '', lang: store.get(KEY_LANG) || '' });
       return;
     }
     if (m.type === 'hello') {
@@ -274,7 +296,7 @@
       if (st.supported && st.permission === 'granted') getPushToken().then(function (t) { st.token = t; post(st); }, function () { post(st); });
       else post(st);
     }
-    if (m.type === 'badge') setBadge(Number(m.count) || 0);
+    if (m.type === 'badge') setBadge(Number(m.count) || 0, Date.now() - pushedAt < 15000);
     if (m.type === 'later') store.set(KEY_PUSH_LATER, String(Date.now()));
     if (m.type === 'ask') showPush();
   });
@@ -285,7 +307,7 @@
         var d = (String(m.link || '').match(/[?&]doc=([0-9A-Za-z-]{1,20})/) || [])[1];
         if (d) post({ type: 'open-doc', docNo: d });
       }
-      if (m.mhb === 'pushed') post({ type: 'refresh' });
+      if (m.mhb === 'pushed') { pushedAt = Date.now(); post({ type: 'refresh' }); }
     });
   }
 

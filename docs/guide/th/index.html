@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>คู่มือการใช้งานระบบขออนุมัติออนไลน์ · 매향교회</title>
+<meta name="description" content="วิธีใช้แอประบบขออนุมัติออนไลน์สำหรับสมาชิกคนไทย">
+<meta name="theme-color" content="#2f5d8a">
+<link rel="icon" href="../../icons/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --ink: #1f2933; --muted: #5f6b78; --line: #e2e6ea; --bg: #f5f7f9; --card: #fff;
+    --pri: #2f5d8a; --pri-soft: #e8eff7; --ok: #2e7d4f; --ok-soft: #e6f4ec; --warn: #b7791f; --warn-soft: #fdf3e1;
+    --bad: #c0392b; --bad-soft: #fbeae8; --gray-soft: #eef0f2; --gold: #d99a1e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 16px; }
+  html.smooth { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Noto Sans Thai", Thonburi, "Leelawadee UI", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink); background: var(--bg); font-size: 16px; line-height: 1.65; -webkit-text-size-adjust: 100%; word-break: normal; overflow-wrap: break-word; }
+  a { color: var(--pri); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px; }
+
+  header.hero { background: linear-gradient(135deg, #2f5d8a, #244a6f); color: #fff; padding: 28px 0 22px; }
+  .hero .wrap { display: flex; gap: 16px; align-items: center; }
+  .hero img { width: 64px; height: 64px; border-radius: 16px; background: #fff; flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+  .hero h1 { margin: 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.3px; }
+  .hero p { margin: 4px 0 0; opacity: .85; font-size: 14.5px; }
+  body.embed header.hero { display: none; }
+  body.embed { background: #fff; }
+  body.embed .only-web { display: none !important; }
+
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(245,247,249,.96); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar .wrap { padding-top: 10px; padding-bottom: 10px; }
+  .search { position: relative; }
+  .search input { width: 100%; font: inherit; font-size: 16px; padding: 11px 14px 11px 40px; border: 1px solid #cfd6dd;
+    border-radius: 12px; background: #fff; outline: none; }
+  .search input:focus { border-color: var(--pri); box-shadow: 0 0 0 3px var(--pri-soft); }
+  .search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-top: 9px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; font: inherit; font-size: 14px; padding: 6px 13px; border-radius: 999px; border: 1px solid #cfd6dd;
+    background: #fff; color: var(--ink); cursor: pointer; }
+  .chip.on { background: var(--pri); border-color: var(--pri); color: #fff; font-weight: 600; }
+
+  .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 18px 0 6px; }
+  @media (max-width: 560px) { .quick { grid-template-columns: 1fr 1fr; gap: 8px; } .quick a { padding: 12px; } .quick span { font-size: 12.5px; } }
+  .quick a { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px 15px; transition: border-color .15s, transform .15s; }
+  .quick a:hover { border-color: var(--pri); transform: translateY(-1px); }
+  .quick b { display: block; font-size: 15.5px; }
+  .quick span { font-size: 13.5px; color: var(--muted); }
+  .quick i { font-style: normal; font-size: 22px; display: block; margin-bottom: 4px; }
+
+  section.ch { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin: 16px 0; overflow: hidden; }
+  section.ch > h2 { margin: 0; font-size: 19px; padding: 16px 18px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--line); background: #fbfcfd; }
+  section.ch > h2 .no { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--pri); color: #fff;
+    font-size: 14px; display: grid; place-items: center; }
+  section.ch > h2 .who { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--gray-soft);
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .topic { padding: 4px 18px 16px; border-top: 1px dashed var(--line); }
+  .topic:first-of-type { border-top: 0; }
+  .topic h3 { font-size: 16.5px; margin: 14px 0 6px; }
+  .topic p { margin: 6px 0; }
+  .topic ol, .topic ul { margin: 6px 0; padding-left: 22px; }
+  .topic li { margin: 3px 0; }
+  .hidden { display: none !important; }
+
+  .ui { display: inline-block; font-size: .92em; font-weight: 600; padding: 0 7px; border-radius: 6px; background: var(--pri-soft);
+    color: var(--pri); white-space: nowrap; line-height: 1.6; }
+  .ui.dark { background: var(--pri); color: #fff; }
+  .ui.red { background: var(--bad-soft); color: var(--bad); }
+  .ui.green { background: var(--ok-soft); color: var(--ok); }
+  .ui.gray { background: var(--gray-soft); color: var(--muted); }
+  .arrow { color: var(--muted); margin: 0 3px; }
+
+  table.t { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+  table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 8px 8px; text-align: left; vertical-align: top; }
+  table.t th { background: #f6f8fa; font-size: 14px; color: #3c4752; white-space: nowrap; }
+  table.t td:first-child { white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .b-작성중, .b-회수 { background: var(--gray-soft); color: var(--muted); }
+  .b-결재중 { background: var(--pri-soft); color: var(--pri); }
+  .b-승인완료 { background: var(--ok-soft); color: var(--ok); }
+  .b-지급완료, .b-결재완료 { background: #e4e7eb; color: #4a5560; }
+  .b-반려, .b-보완요청 { background: var(--bad-soft); color: var(--bad); }
+
+  .tip, .warn { border-radius: 12px; padding: 10px 13px; margin: 10px 0; font-size: 15px; }
+  .tip { background: var(--pri-soft); }
+  .warn { background: var(--warn-soft); }
+  .tip b:first-child, .warn b:first-child { margin-right: 4px; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 10px 0; }
+  .flow .st { flex: 1 1 110px; background: #f6f8fa; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; text-align: center; }
+  .flow .st small { display: block; color: var(--muted); font-size: 12.5px; }
+  .flow .st b { font-size: 15px; }
+  .flow .st.me { background: var(--pri-soft); border-color: #bcd0e5; }
+  .flow .st.last { background: var(--ok-soft); border-color: #bfe0cb; }
+  .flow .ar { align-self: center; color: var(--muted); }
+
+  .mock { border: 1px solid #d5dbe1; border-radius: 14px; background: #fff; padding: 12px; margin: 10px 0; max-width: 420px;
+    box-shadow: 0 2px 10px rgba(31,41,51,.06); font-size: 14px; }
+  .mock .mt { font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .mock .seg { display: flex; gap: 0; border: 1px solid #cfd6dd; border-radius: 10px; overflow: hidden; margin: 6px 0; }
+  .mock .seg span { flex: 1; text-align: center; padding: 6px 0; }
+  .mock .seg span.on { background: var(--pri); color: #fff; font-weight: 700; }
+  .mock .line { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 10px; margin: 5px 0; }
+  .mock .line .h { color: #9aa5b1; letter-spacing: -1px; }
+  .mock .line .tag { margin-left: auto; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--gray-soft); }
+  .mock .line .tag.f { background: var(--pri); color: #fff; }
+  .mock .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .mock .b { padding: 6px 11px; border-radius: 9px; border: 1px solid #cfd6dd; font-weight: 600; font-size: 13.5px; }
+  .mock .b.p { background: var(--pri); color: #fff; border-color: var(--pri); }
+  .mock .b.r { color: var(--bad); border-color: #e6b7b1; }
+  .mock .b.g { color: var(--ok); border-color: #b9dcc6; }
+  .mock .stamps { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #555; text-align: center; font-size: 12.5px; }
+  .mock .stamps div { border-left: 1px solid #555; padding: 4px 2px; }
+  .mock .stamps div:first-child { border-left: 0; }
+  .mock .stamps .hd { background: #f1f3f5; font-weight: 700; border-bottom: 1px solid #555; }
+  .mock .stamps .okk { color: var(--ok); font-weight: 700; }
+
+  details.faq { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  details.faq summary { cursor: pointer; font-weight: 700; list-style: none; padding-right: 26px; position: relative; }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after { content: '+'; position: absolute; right: 4px; top: -2px; font-size: 20px; color: var(--muted); }
+  details.faq[open] summary::after { content: '−'; }
+  details.faq p { margin: 8px 0 2px; }
+
+  mark { background: #ffe58a; padding: 0 1px; border-radius: 3px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 0 40px; }
+  .top-btn { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: var(--pri); color: #fff; font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; opacity: 0;
+    pointer-events: none; transition: opacity .2s; }
+  .top-btn.show { opacity: 1; pointer-events: auto; }
+
+  @media (max-width: 560px) {
+    .hero h1 { font-size: 21px; }
+    section.ch > h2 { font-size: 17.5px; padding: 14px 14px; }
+    section.ch > h2 .who { display: none; }
+    .topic { padding: 2px 14px 14px; }
+    table.t { font-size: 14.5px; }
+  }
+  @media print {
+    .bar, .top-btn, .quick { display: none !important; }
+    body { background: #fff; }
+    section.ch { break-inside: auto; border: 0; }
+    header.hero { background: #fff; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <img src="../../icons/icon-192.png" alt="">
+    <div>
+      <h1>คู่มือการใช้งาน<br>ระบบขออนุมัติออนไลน์</h1>
+      <p>คริสตจักรแมฮยัง (매향교회) · สำหรับสมาชิกคนไทย</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="quick" aria-label="เมนูลัด">
+    <a href="#start"><i>📱</i><b>เริ่มใช้งาน</b><span>ติดตั้ง · ภาษาไทย · เข้าสู่ระบบ</span></a>
+    <a href="#request"><i>📝</i><b>ขออนุมัติ</b><span>เขียนและส่งเอกสาร</span></a>
+    <a href="#status"><i>🔎</i><b>ดูผล</b><span>สถานะ · แก้ไข · ส่งใหม่</span></a>
+    <a href="#push"><i>🔔</i><b>การแจ้งเตือน</b><span>เปิดแจ้งเตือนบนโทรศัพท์</span></a>
+  </nav>
+
+  <section class="ch">
+    <h2><span class="no">?</span>แอปนี้ใช้ทำอะไร</h2>
+    <div class="topic">
+      <p>เมื่อต้องการใช้เงินของคริสตจักร หรือต้องการขออนุมัติแผนกิจกรรม ให้ส่งเอกสารผ่านแอปนี้แทนกระดาษ หัวหน้าฝ่ายและศิษยาภิบาลจะตรวจและอนุมัติในแอป</p>
+      <div class="flow">
+        <div class="st me"><small>1</small><b>คุณเขียนและส่ง</b></div><span class="ar">›</span>
+        <div class="st"><small>2</small><b>หัวหน้าตรวจสอบ</b></div><span class="ar">›</span>
+        <div class="st"><small>3</small><b>อนุมัติ</b></div><span class="ar">›</span>
+        <div class="st last"><small>4</small><b>จ่ายเงิน</b><small>เฉพาะเรื่องการเงิน</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ch" id="start">
+    <h2><span class="no">1</span>เริ่มใช้งาน</h2>
+    <div class="topic">
+      <h3>ติดตั้งบนโทรศัพท์</h3>
+      <p>เปิดลิงก์ <a href="../../" target="_top">gdragonsam.github.io/maehyang-budget</a> แล้วทำตามนี้ ไม่ต้องดาวน์โหลดจาก App Store หรือ Play Store</p>
+      <div class="scroll"><table class="t">
+        <tr><th>โทรศัพท์</th><th>วิธีติดตั้ง</th></tr>
+        <tr><td><b>Android</b></td><td>เปิดด้วย <b>Chrome</b> แล้วกดปุ่ม <span class="ui dark">ติดตั้งบนหน้าจอโฮม</span> ถ้าไม่มีปุ่ม ให้กด <b>⋮</b> มุมขวาบน › <b>เพิ่มลงในหน้าจอหลัก</b></td></tr>
+        <tr><td><b>iPhone</b></td><td>เปิดด้วย <b>Safari</b> กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) › <b>เพิ่มไปยังหน้าจอโฮม</b> › <b>เพิ่ม</b></td></tr>
+        <tr><td><b>เปิดจาก KakaoTalk</b></td><td>ติดตั้งใน KakaoTalk ไม่ได้ กดปุ่มสีเหลืองเพื่อเปิดใน Chrome หรือ Safari ก่อน</td></tr>
+      </table></div>
+      <div class="tip"><b>💡</b>หลังติดตั้งแล้ว ให้เปิดจากไอคอนบนหน้าจอโฮมทุกครั้ง</div>
+    </div>
+    <div class="topic">
+      <h3>เปลี่ยนเป็นภาษาไทย</h3>
+      <p>กดปุ่ม <span class="ui">ภาษาไทย</span> ที่มุมขวาบน ทั้งในหน้าเข้าสู่ระบบและในแอป เครื่องจะจำภาษาไว้ และการแจ้งเตือนจะเป็นภาษาไทยด้วย ถ้าต้องการกลับเป็นภาษาเกาหลี ให้กด <span class="ui">한국어</span></p>
+    </div>
+    <div class="topic">
+      <h3>เข้าสู่ระบบ</h3>
+      <ol>
+        <li>ช่อง <b>ชื่อผู้ใช้</b>: พิมพ์ชื่อตามที่ผู้ดูแลลงทะเบียนให้ (ต้องตรงทุกตัวอักษร บางคนอาจเป็นภาษาเกาหลี)</li>
+        <li>ช่อง <b>รหัสผ่าน</b>: พิมพ์รหัสชั่วคราวที่ได้รับจากผู้ดูแล</li>
+        <li>เลือก <b>เข้าสู่ระบบอัตโนมัติในครั้งต่อไป</b> ถ้าเป็นโทรศัพท์ของคุณเอง ครั้งหน้าจะเปิดใช้ได้ทันที</li>
+        <li>กด <span class="ui dark">เข้าสู่ระบบ</span> ครั้งแรกระบบจะให้ตั้งรหัสผ่านใหม่ (4 ตัวขึ้นไป)</li>
+      </ol>
+      <div class="warn"><b>🔑</b>ลืมรหัสผ่าน หรือใส่ผิด 5 ครั้งจนถูกล็อก ให้ติดต่อผู้ดูแล (ฝ่ายการเงิน) อย่าบอกรหัสผ่านให้คนอื่น</div>
+    </div>
+  </section>
+
+  <section class="ch" id="request">
+    <h2><span class="no">2</span>ขออนุมัติ</h2>
+    <div class="topic">
+      <h3>เลือกประเภทเอกสาร</h3>
+      <p>กดเมนู <span class="ui">ขออนุมัติ</span> แล้วเลือกประเภท</p>
+      <div class="scroll"><table class="t">
+        <tr><th>ประเภท</th><th>ใช้เมื่อไร</th><th>ต้องกรอก</th></tr>
+        <tr><td><b>การเงิน</b><br><small>재정</small></td><td>ต้องใช้เงิน เช่น ซื้อของ หรือเบิกเงินที่จ่ายไปก่อน</td><td>งบ รายการ ราคา วันที่ เหตุผล</td></tr>
+        <tr><td><b>แผนงาน</b><br><small>계획</small></td><td>ขออนุมัติแผนกิจกรรมหรือค่าย</td><td>ชื่อเรื่องและเนื้อหา</td></tr>
+        <tr><td><b>อื่น ๆ</b><br><small>기타</small></td><td>รายงาน คำขอ เรื่องทั่วไป</td><td>ชื่อเรื่องและเนื้อหา</td></tr>
+      </table></div>
+    </div>
+    <div class="topic">
+      <h3>ตัวอย่าง: เบิกเงินที่จ่ายไปก่อน</h3>
+      <ol>
+        <li>เลือกประเภท <span class="ui dark">การเงิน</span></li>
+        <li>เลือก <b>ฝ่าย</b> และ <b>รายการงบประมาณ</b> ชื่อภาษาไทยจะอยู่ข้างชื่อภาษาเกาหลี เช่น <b>태국인양육 · สร้างสาวกคนไทย</b> ถ้าไม่แน่ใจให้ถามหัวหน้าฝ่าย</li>
+        <li>เขียน <b>ชื่อเรื่อง</b> เช่น “ซื้อขนมงานวันเกิดเดือน 12”</li>
+        <li>กรอก <b>รายการ</b> จำนวน และราคาต่อหน่วย (วอน) ระบบรวมเงินให้เอง</li>
+        <li>เลือก <b>วันที่ต้องการจ่าย</b> และวิธีจ่ายเงิน <b>จ่ายเองก่อนแล้วเบิกคืน</b></li>
+        <li>กรอก <b>ผู้รับเงิน</b>: ชื่อธนาคาร เลขบัญชี และชื่อเจ้าของบัญชี</li>
+        <li>เขียน <b>เหตุผล</b> และ <b>แนบรูปใบเสร็จ</b> (จำเป็น)</li>
+        <li>ตรวจ <b>ลำดับผู้อนุมัติ</b> แล้วกด <span class="ui dark">ส่งขออนุมัติ</span></li>
+      </ol>
+      <div class="warn"><b>🧾</b>เก็บใบเสร็จไว้เสมอ ไม่มีใบเสร็จจะส่งขอเบิกคืนไม่ได้</div>
+    </div>
+    <div class="topic">
+      <h3>เขียนเป็นภาษาไทยได้ไหม</h3>
+      <p>เขียนได้ แต่ผู้อนุมัติส่วนใหญ่อ่านภาษาเกาหลี แอปแปลเฉพาะปุ่มและเมนู <b>ไม่ได้แปลสิ่งที่คุณเขียน</b> ถ้าทำได้ ให้ใช้แอปแปลภาษาแล้วใส่ภาษาเกาหลีไว้ด้วย หรือขอให้เพื่อนช่วย</p>
+      <div class="tip"><b>ประโยคที่ใช้บ่อย</b><br>
+        ซื้อขนมสำหรับงานวันเกิด = 생일 행사 간식을 구입했습니다.<br>
+        ซื้อของใช้สำหรับค่าย = 수련회 물품을 구입했습니다.<br>
+        ขอเบิกเงินที่จ่ายไปก่อน = 먼저 낸 돈을 돌려받고 싶습니다.<br>
+        ขออนุมัติแผนกิจกรรม = 행사 계획을 승인해 주세요.</div>
+    </div>
+    <div class="topic">
+      <h3>ลำดับผู้อนุมัติ</h3>
+      <p>ระบบใส่ชื่อให้เอง เอกสาร <b>แผนงาน</b> และ <b>อื่น ๆ</b> จะไปที่ <b>หัวหน้าฝ่าย</b> แล้วไปที่ <b>ศิษยาภิบาลอาวุโส</b> ปกติไม่ต้องแก้ไข</p>
+      <p>ถ้ายังเขียนไม่เสร็จ กด <span class="ui">บันทึกฉบับร่าง</span> แล้วกลับมาเขียนต่อได้ที่เมนู <span class="ui">เอกสารของฉัน</span></p>
+    </div>
+  </section>
+
+  <section class="ch" id="status">
+    <h2><span class="no">3</span>ดูผลและแก้ไข</h2>
+    <div class="topic">
+      <h3>ความหมายของสถานะ</h3>
+      <p>ดูได้ที่เมนู <span class="ui">เอกสารของฉัน</span></p>
+      <div class="scroll"><table class="t">
+        <tr><th>สถานะ</th><th>ความหมาย</th><th>ต้องทำอะไร</th></tr>
+        <tr><td><span class="badge b-작성중">ฉบับร่าง</span></td><td>ยังไม่ได้ส่ง</td><td>เขียนต่อแล้วกดส่ง</td></tr>
+        <tr><td><span class="badge b-결재중">รออนุมัติ</span></td><td>กำลังตรวจอยู่</td><td>รอ หรือกด <span class="ui">ดึงกลับ</span> ถ้าเขียนผิด</td></tr>
+        <tr><td><span class="badge b-보완요청">ขอให้แก้ไข</span></td><td>ต้องเพิ่มหรือแก้ข้อมูล</td><td>อ่านความเห็น แก้ แล้วส่งใหม่</td></tr>
+        <tr><td><span class="badge b-반려">ไม่อนุมัติ</span></td><td>ไม่ได้รับอนุมัติ</td><td>อ่านเหตุผล แก้แล้วส่งใหม่ หรือลบ</td></tr>
+        <tr><td><span class="badge b-승인완료">อนุมัติแล้ว</span></td><td>รอฝ่ายการเงินจ่ายเงิน</td><td>รอ</td></tr>
+        <tr><td><span class="badge b-지급완료">จ่ายเงินแล้ว</span></td><td>จ่ายเงินเรียบร้อย</td><td>ตรวจบัญชีของคุณ</td></tr>
+        <tr><td><span class="badge b-결재완료">อนุมัติครบแล้ว</span></td><td>แผนงานหรือเรื่องอื่น ๆ ได้รับอนุมัติ</td><td>ดำเนินการตามแผนได้</td></tr>
+      </table></div>
+    </div>
+    <div class="topic">
+      <h3>แก้ไขแล้วส่งใหม่</h3>
+      <ol>
+        <li>เปิดเอกสาร แล้วอ่านความเห็นในกรอบสีแดงด้านบน (ถ้าเป็นภาษาเกาหลี ให้คัดลอกไปใส่แอปแปลภาษา)</li>
+        <li>กด <span class="ui dark">แก้ไข / ส่ง</span></li>
+        <li>แก้แล้วกด <span class="ui dark">ส่งขออนุมัติ</span> เลขที่เอกสารจะเหมือนเดิม</li>
+      </ol>
+      <p>ถ้าต้องขอเรื่องเดิมอีกครั้ง เปิดเอกสารเก่าแล้วกด <span class="ui">คัดลอกเป็นเอกสารใหม่</span></p>
+    </div>
+  </section>
+
+  <section class="ch" id="push">
+    <h2><span class="no">4</span>การแจ้งเตือน</h2>
+    <div class="topic">
+      <ol>
+        <li>เปิดแอปจาก <b>ไอคอนบนหน้าจอโฮม</b></li>
+        <li>เมนู <span class="ui">ข้อมูลของฉัน</span> › <span class="ui dark">เปิดการแจ้งเตือน</span></li>
+        <li>กด <span class="ui dark">อนุญาตการแจ้งเตือน</span> แล้วกด <b>อนุญาต</b> ในหน้าต่างของโทรศัพท์</li>
+        <li>กด <span class="ui">ส่งการแจ้งเตือนทดสอบ</span> เพื่อตรวจว่าใช้ได้</li>
+      </ol>
+      <p>คุณจะได้รับแจ้งเมื่อเอกสารได้รับอนุมัติ ไม่อนุมัติ ถูกขอให้แก้ไข หรือจ่ายเงินแล้ว กดที่การแจ้งเตือนเพื่อเปิดเอกสาร</p>
+      <div class="warn"><b>⚠️</b>ถ้าออกจากระบบ โทรศัพท์เครื่องนั้นจะไม่ได้รับการแจ้งเตือน จนกว่าจะเข้าสู่ระบบใหม่</div>
+    </div>
+  </section>
+
+  <section class="ch" id="approve">
+    <h2><span class="no">5</span>เมื่อมีเอกสารส่งถึงคุณ</h2>
+    <div class="topic">
+      <h3>เอกสารเพื่อทราบ</h3>
+      <p>เมนู <span class="ui">กล่องอนุมัติ</span> › <b>เอกสารเพื่อทราบ</b> เปิดอ่าน แล้วกด <span class="ui dark">รับทราบ</span></p>
+    </div>
+    <div class="topic">
+      <h3>ถ้าคุณเป็นผู้ตรวจสอบหรือผู้อนุมัติ</h3>
+      <ul>
+        <li>เมนู <span class="ui">กล่องอนุมัติ</span> › <b>เอกสารรอฉันดำเนินการ</b> แล้วเปิดเอกสาร</li>
+        <li><span class="ui green">ตรวจสอบแล้ว</span> หรือ <span class="ui green">อนุมัติ</span>: เห็นด้วย</li>
+        <li><span class="ui">ขอให้แก้ไข</span>: ข้อมูลยังไม่ครบ ต้องเขียนความเห็น</li>
+        <li><span class="ui red">ไม่อนุมัติ</span>: ไม่เห็นด้วย ต้องเขียนเหตุผล</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ch" id="words">
+    <h2><span class="no">6</span>คำศัพท์ไทย–เกาหลี</h2>
+    <div class="topic">
+      <p>ใช้เมื่อคุยกับคนเกาหลีหรือเห็นหน้าจอภาษาเกาหลี</p>
+      <div class="scroll"><table class="t">
+        <tr><th>ไทย</th><th>한국어</th><th>อ่านว่า</th></tr>
+        <tr><td>ขออนุมัติ</td><td>결재 요청</td><td>คยอลแช โยชอง</td></tr>
+        <tr><td>ส่งขออนุมัติ</td><td>상신</td><td>ซังชิน</td></tr>
+        <tr><td>ตรวจสอบ</td><td>검토</td><td>คอมโท</td></tr>
+        <tr><td>อนุมัติ</td><td>승인 / 결재</td><td>ซึงอิน / คยอลแช</td></tr>
+        <tr><td>ไม่อนุมัติ</td><td>반려</td><td>พัลลยอ</td></tr>
+        <tr><td>ขอให้แก้ไข</td><td>보완 요청</td><td>โพวัน โยชอง</td></tr>
+        <tr><td>เพื่อทราบ</td><td>공람</td><td>คงนัม</td></tr>
+        <tr><td>งบประมาณ</td><td>예산</td><td>เยซัน</td></tr>
+        <tr><td>ใบเสร็จ</td><td>영수증</td><td>ยองซูจึง</td></tr>
+        <tr><td>หัวหน้าฝ่าย</td><td>분과장</td><td>พุนกวาจัง</td></tr>
+        <tr><td>ศิษยาภิบาลอาวุโส</td><td>담임목사</td><td>ทามิม มกซา</td></tr>
+        <tr><td>ฝ่ายการเงิน</td><td>재정부</td><td>แชจองบู</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="ch" id="faq">
+    <h2><span class="no">7</span>คำถามที่พบบ่อย</h2>
+    <div class="topic">
+      <details class="faq"><summary>เข้าสู่ระบบไม่ได้</summary><p>ตรวจว่าชื่อผู้ใช้ตรงกับที่ผู้ดูแลลงทะเบียน และแป้นพิมพ์อยู่ในภาษาที่ถูกต้อง ถ้ายังไม่ได้ให้ติดต่อผู้ดูแล</p></details>
+      <details class="faq"><summary>ส่งเอกสารผิด</summary><p>ถ้ายัง “รออนุมัติ” ให้เปิดเอกสารแล้วกด <span class="ui">ดึงกลับ</span> แก้แล้วส่งใหม่</p></details>
+      <details class="faq"><summary>แนบรูปไม่ได้</summary><p>รูปอาจใหญ่เกินไปหรือแนบเกินจำนวน ลองลดขนาดรูปหรือแนบน้อยลง</p></details>
+      <details class="faq"><summary>บางส่วนยังเป็นภาษาเกาหลี</summary><p>ชื่อคน เนื้อหาที่คนอื่นเขียน ใบพิมพ์ และหน้าผู้ดูแลจะเป็นภาษาเกาหลี</p></details>
+      <details class="faq"><summary>เปลี่ยนโทรศัพท์</summary><p>ติดตั้งและเข้าสู่ระบบในเครื่องใหม่ แล้วเปิดการแจ้งเตือนอีกครั้ง ส่วนเครื่องเก่าให้กดออกจากระบบ</p></details>
+    </div>
+  </section>
+</main>
+<footer>คู่มือการใช้งานระบบขออนุมัติออนไลน์ · 매향교회<span class="only-web"> · <a href="../../">เปิดแอป</a> · <a href="../">한국어 가이드</a></span></footer>
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.body.classList.add('embed');</script>
+</body>
+</html>
